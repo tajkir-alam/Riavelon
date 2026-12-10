@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Riavelon
 
-## Getting Started
+Riavelon is an AI employee for small businesses. It does the work of a junior social media manager, graphic designer and video editor, and you manage it the way you would manage a new hire:
 
-First, run the development server:
+- **Assign work** with a structured brief (social posts, a campaign, a poster, a reel, a content plan, repurposing, research).
+- **Riavelon works in the background**: it plans, writes, designs, edits video, logs every step, and asks you when it's genuinely blocked.
+- **Review hand-ins**: approve, or send back with notes. Feedback can become a lasting rule Riavelon follows from then on.
+- **Responsibilities** are Riavelon's job description: recurring duties ("keep the calendar full", "weekly reel") that create assignments on schedule.
+- **Approved posts publish** to your connected channels at the scheduled time.
+- **Reports**: an end-of-day note on weekdays and a weekly recap on Fridays, in the inbox and by email.
+- **Performance**: output, first-time approval rate, turnaround, hours saved and AI cost against a junior's salary.
+
+There is no chat. Riavelon takes instructions through briefs, answers, reviews and the handbook, and delivers posts, graphics, videos and documents.
+
+## What you need
+
+| Tool | Version | Why |
+| --- | --- | --- |
+| Node.js | 22 or newer | Runs the web app and the worker |
+| pnpm | 10 (`corepack enable`) | Workspace package manager |
+| Docker Desktop | any recent | PostgreSQL and S3-compatible storage for development |
+
+External accounts, all optional except the first:
+
+- **Anthropic API key** (required for Riavelon to work): [console.anthropic.com](https://console.anthropic.com). Each workspace adds its own key in Settings → Tools, or the operator provides one for everyone with `RIAVELON_PLATFORM_AI=on` and `ANTHROPIC_API_KEY`.
+- **Pexels API key** (free) for stock photos and footage.
+- **OpenAI API key** for AI-generated images.
+- Credentials for the social channels you want to publish to (Settings → Channels explains each one).
+
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+corepack enable
+pnpm install
+cp .env.example .env            # then set AUTH_SECRET (the file shows how to generate one)
+pnpm infra:up                   # PostgreSQL on :5433, S3 storage on :9000
+pnpm db:migrate
+pnpm setup:browsers             # Chromium for rendering designs and videos
+pnpm dev                        # web on http://localhost:3000 + the worker
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign up, create a workspace, go through the onboarding interview, add your Claude key in Settings → Tools, and assign the first piece of work.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it fits together
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+apps/web      Next.js 16 app: UI, server actions, auth, API routes, render pages
+apps/worker   Background worker: Riavelon's work sessions, publishing, rendering, schedules, reports
+packages/core Shared domain: database schema and repositories, AI employee, queue, storage,
+              publishing adapters, design templates, video storyboard and compositor
+```
 
-## Learn More
+- **PostgreSQL** (Drizzle ORM) holds everything, including the job queue (pg-boss), so there is one stateful service to run and back up.
+- **Better Auth** handles accounts; organizations are workspaces, with owner / admin / member roles and email invitations.
+- **S3-compatible storage** holds media (SeaweedFS in development; AWS S3, Cloudflare R2, Backblaze B2 or the bundled SeaweedFS in production). A local-disk driver exists for single-server installs.
+- **Riavelon's work sessions** run in the worker as a Claude (Opus 5.5) tool-use loop: it reads the handbook, the brief and the history, uses tools to create posts, designs, videos and documents, and finishes by handing in or asking a question. Every session's transcript and cost is stored.
+- **Rendering**: the worker opens the same canvas code the editors use in headless Chromium (Playwright), captures designs as images and videos frame by frame, and encodes MP4 with ffmpeg.
 
-To learn more about Next.js, take a look at the following resources:
+Read `docs/` for the full analysis, architecture decisions, the AI employee design, the design system and the module specs.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Web app and worker with hot reload |
+| `pnpm build` / `pnpm start` | Production build and start |
+| `pnpm typecheck` / `pnpm lint` / `pnpm test` | Checks |
+| `pnpm db:generate` | Create a migration after changing `packages/core/src/db/schema.ts` |
+| `pnpm db:migrate` | Apply migrations (the worker also applies them on start) |
+| `pnpm infra:up` / `pnpm infra:down` | Development database and storage |
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`docker-compose.prod.yml` runs the full stack (PostgreSQL, SeaweedFS, web, worker) on one server:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Create `.env.production` with at least `APP_URL`, `AUTH_SECRET`, `POSTGRES_PASSWORD`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and SMTP settings for real emails.
+2. `docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build`
+3. Put a TLS reverse proxy (Caddy, Traefik, nginx) in front of port 3000 and point your domain at it.
+
+Notes:
+
+- Instagram, Threads and webhook channels fetch media by URL, so stored media must be reachable from the internet: set `S3_PUBLIC_ENDPOINT` to a public S3 endpoint (or a CDN in front of the bucket).
+- Back up the PostgreSQL volume and the storage bucket. `AUTH_SECRET` also encrypts stored channel credentials and API keys, so keep it safe and never change it on a running install.
+- Scale the worker horizontally for more parallel work; jobs are coordinated through PostgreSQL.
+
+## Costs
+
+Riavelon uses your own API keys, so you pay providers directly. Settings → Tools sets a monthly AI budget; Riavelon stops and tells you when it's reached. Performance shows the spend per day and per kind of work, next to the salary benchmark you set for a junior.
