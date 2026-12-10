@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "riavelon",
+      "credentials": [{ "accessKey": "riavelon", "secretKey": "riavelon-secret-key" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}
