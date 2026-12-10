@@ -1,0 +1,61 @@
+{
+  "name": "@riavelon/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./activity": "./src/activity.ts",
+    "./ai": "./src/ai/index.ts",
+    "./crypto": "./src/crypto.ts",
+    "./db": "./src/db/index.ts",
+    "./db/migrate": "./src/db/migrate.ts",
+    "./db/orm": "./src/db/orm.ts",
+    "./db/schema": "./src/db/schema.ts",
+    "./design": "./src/design/index.ts",
+    "./domain": "./src/domain.ts",
+    "./work-types": "./src/work-types.ts",
+    "./email": "./src/email.ts",
+    "./env": "./src/env.ts",
+    "./id": "./src/id.ts",
+    "./logger": "./src/logger.ts",
+    "./publishing": "./src/publishing/index.ts",
+    "./queue": "./src/queue.ts",
+    "./render-token": "./src/render-token.ts",
+    "./repos/*": "./src/repos/*.ts",
+    "./schedule": "./src/schedule.ts",
+    "./settings": "./src/settings.ts",
+    "./shift": "./src/shift.ts",
+    "./storage": "./src/storage.ts",
+    "./video": "./src/video/index.ts",
+    "./services/*": "./src/services/*.ts",
+    "./integrations/*": "./src/integrations/*.ts"
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file=../../.env src/db/migrate-cli.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "echo core: typecheck covers lint",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "@aws-sdk/client-s3": "^3.1188.0",
+    "@aws-sdk/s3-request-presigner": "^3.1188.0",
+    "date-fns": "^4.4.0",
+    "drizzle-orm": "^0.45.4",
+    "jose": "^6.3.1",
+    "nodemailer": "^10.6.6",
+    "pg-boss": "^12.41.0",
+    "pino": "^10.4.0",
+    "postgres": "^4.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/nodemailer": "^8.0.2",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
