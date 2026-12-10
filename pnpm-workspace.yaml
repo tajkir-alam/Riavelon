@@ -1,3 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
 ignoredBuiltDependencies:
+  - canvas
   - sharp
   - unrs-resolver
+onlyBuiltDependencies:
+  - esbuild
+  - ffmpeg-static

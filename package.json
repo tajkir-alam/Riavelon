@@ -1,27 +1,21 @@
 {
   "name": "riavelon",
-  "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.5.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
-  },
-  "packageManager": "pnpm@10.28.0"
+    "dev": "pnpm --parallel --filter @riavelon/web --filter @riavelon/worker dev",
+    "dev:web": "pnpm --filter @riavelon/web dev",
+    "dev:worker": "pnpm --filter @riavelon/worker dev",
+    "build": "pnpm --filter @riavelon/web build && pnpm --filter @riavelon/worker build",
+    "start": "pnpm --parallel --filter @riavelon/web --filter @riavelon/worker start",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:generate": "pnpm --filter @riavelon/core db:generate",
+    "db:migrate": "pnpm --filter @riavelon/core db:migrate",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "setup:browsers": "pnpm --filter @riavelon/worker exec playwright install chromium"
+  }
 }
