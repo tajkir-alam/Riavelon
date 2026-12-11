@@ -10,7 +10,7 @@ import { runAgent } from "./agent";
 import { buildBriefing, type RunReason } from "./briefing";
 import { aiFor, AiUnavailableError, BudgetExceededError } from "./client";
 import { loadWorkplace, systemPrompt, type Workplace } from "./context";
-import { AiKeyRejectedError, AiRequestRejectedError } from "./provider";
+import { AiBusyError, AiKeyRejectedError, AiRequestRejectedError } from "./provider";
 import type { AgentContext, AgentTool } from "./tool";
 import { CREATIVE_TOOLS } from "./tools/creative";
 import { mediaTools } from "./tools/media";
@@ -104,6 +104,7 @@ export async function runAssignment(input: { workspaceId: string; assignmentId: 
       logger.error({ err: error, assignmentId }, "assignment run rejected by the API");
       return failAssignment(workspaceId, assignmentId, "The AI request was rejected. Retry; if it keeps happening, simplify the brief or the reference files.");
     }
+    if (meta.final && error instanceof AiBusyError) return failAssignment(workspaceId, assignmentId, error.message);
     if (meta.final) {
       logger.error({ err: error, assignmentId }, "assignment run failed on the last attempt");
       return failAssignment(workspaceId, assignmentId, "A technical problem stopped the work after several attempts. Retry in a little while.");

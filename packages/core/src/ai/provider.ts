@@ -43,6 +43,9 @@ export interface ModelProvider {
 /** The provider rejected the key (revoked, wrong project, no model access). */
 export class AiKeyRejectedError extends Error {}
 
+/** Quota used up or the model overloaded. Worth retrying later; the message is shown to the owner if retries run out. */
+export class AiBusyError extends Error {}
+
 /** The provider refused the request as malformed or too large; retrying the same request won't help. */
 export class AiRequestRejectedError extends Error {}
 

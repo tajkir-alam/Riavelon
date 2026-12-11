@@ -23,7 +23,7 @@ There is no chat. Riavelon takes instructions through briefs, answers, reviews a
 External accounts, all optional except the first:
 
 - **Anthropic API key** (required for Riavelon to work): [console.anthropic.com](https://console.anthropic.com). Each workspace adds its own key in Settings → Tools, or the operator provides one for everyone with `RIAVELON_PLATFORM_AI=on` and `ANTHROPIC_API_KEY`.
-- **Gemini API key** (optional): [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Add it next to the Claude key and switch the active AI in Settings → Tools; only one works at a time. The model comes from `GEMINI_MODEL` (default `gemini-3.8-flash`).
+- **Gemini API key** (optional): [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Add it next to the Claude key and switch the active AI in Settings → Tools; only one works at a time. The model comes from `GEMINI_MODEL` (default `gemini-3.5-flash-lite`, free tier). Gemini free keys have no Google Search quota, so web research is skipped for them.
 - **Cloudinary account** (free tier) if you'd rather not run S3 storage: set `STORAGE_DRIVER=cloudinary` and `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. File size limits per type come from `MAX_IMAGE_UPLOAD_MB`, `MAX_VIDEO_UPLOAD_MB` and `MAX_AUDIO_UPLOAD_MB` (defaults 10 / 100 / 100, Cloudinary's free-tier caps).
 - **Pexels API key** (free) for stock photos and footage.
 - **OpenAI API key** for AI-generated images.

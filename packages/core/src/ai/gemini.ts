@@ -5,6 +5,7 @@ import {
   GoogleGenAI,
   ThinkingLevel,
   type Content,
+  type FunctionDeclaration,
   type FunctionResponsePart,
   type GenerateContentConfig,
   type GenerateContentResponse,
@@ -13,7 +14,7 @@ import {
 } from "@google/genai";
 import { env } from "../env";
 import { logger } from "../logger";
-import { AiKeyRejectedError, AiRequestRejectedError, toolText, type Conversation, type ConversationOptions, type Effort, type ModelProvider, type ToolBlock, type ToolResult, type Turn, type TurnUsage } from "./provider";
+import { AiBusyError, AiKeyRejectedError, AiRequestRejectedError, toolText, type Conversation, type ConversationOptions, type Effort, type ModelProvider, type ToolBlock, type ToolResult, type Turn, type TurnUsage } from "./provider";
 import { inputSchema } from "./tool";
 
 type Price = { input: number; output: number; cacheRead: number };
@@ -50,7 +51,8 @@ export function geminiProvider(apiKey: string, model = env().GEMINI_MODEL): Mode
 
 class GeminiConversation implements Conversation {
   private readonly contents: Content[];
-  private readonly config: GenerateContentConfig;
+  private readonly functions: FunctionDeclaration[];
+  private search: boolean;
   private readonly callIds = new Map<string, string | undefined>();
   private calls = 0;
 
@@ -60,15 +62,20 @@ class GeminiConversation implements Conversation {
     private readonly o: ConversationOptions,
   ) {
     this.contents = [{ role: "user", parts: [{ text: o.firstMessage }] }];
-    const functions = o.tools.map((t) => ({ name: t.name, description: t.description, parametersJsonSchema: inputSchema(t) }));
-    const tools: Tool[] = [...(functions.length ? [{ functionDeclarations: functions }] : []), ...(o.webSearch ? [{ googleSearch: {} }] : [])];
-    this.config = {
-      systemInstruction: o.system,
-      maxOutputTokens: o.maxTokens,
-      thinkingConfig: { thinkingLevel: THINKING[o.effort] },
+    this.functions = o.tools.map((t) => ({ name: t.name, description: t.description, parametersJsonSchema: inputSchema(t) }));
+    this.search = o.webSearch;
+  }
+
+  private config(): GenerateContentConfig {
+    const fns = this.functions;
+    const tools: Tool[] = [...(fns.length ? [{ functionDeclarations: fns }] : []), ...(this.search ? [{ googleSearch: {} }] : [])];
+    return {
+      systemInstruction: this.o.system,
+      maxOutputTokens: this.o.maxTokens,
+      thinkingConfig: { thinkingLevel: THINKING[this.o.effort] },
       ...(tools.length ? { tools } : {}),
       // Mixing Google Search with function calls needs server tool context circulation, which only works in VALIDATED mode.
-      ...(functions.length && o.webSearch ? { toolConfig: { includeServerSideToolInvocations: true, functionCallingConfig: { mode: FunctionCallingConfigMode.VALIDATED } } } : {}),
+      ...(fns.length && this.search ? { toolConfig: { includeServerSideToolInvocations: true, functionCallingConfig: { mode: FunctionCallingConfigMode.VALIDATED } } } : {}),
     };
   }
 
@@ -134,12 +141,18 @@ class GeminiConversation implements Conversation {
     return this.contents;
   }
 
-  private async request(signal: AbortSignal) {
+  private async request(signal: AbortSignal): Promise<GenerateContentResponse> {
     try {
-      return await this.client.models.generateContent({ model: this.model, contents: this.contents, config: { ...this.config, abortSignal: signal } });
+      return await this.client.models.generateContent({ model: this.model, contents: this.contents, config: { ...this.config(), abortSignal: signal } });
     } catch (error) {
-      if (error instanceof ApiError) throw translate(error);
-      throw error;
+      if (!(error instanceof ApiError)) throw error;
+      // Free keys have no Google Search quota. Carry on without web research unless searches already happened in this conversation.
+      if (error.status === 429 && this.search && !this.contents.some((c) => c.parts?.some((p) => p.toolCall))) {
+        logger.warn({ purpose: this.o.purpose }, "Gemini refused Google Search for quota, continuing without web research");
+        this.search = false;
+        return this.request(signal);
+      }
+      throw translate(error, this.model);
     }
   }
 
@@ -190,8 +203,12 @@ async function toInline(block: Extract<ToolBlock, { type: "image" }>): Promise<F
 
 const keyProblem = (error: ApiError) => error.status === 401 || error.status === 403 || (error.status === 400 && /api[ _]?key/i.test(error.message));
 
-function translate(error: ApiError) {
+function translate(error: ApiError, model: string) {
   if (keyProblem(error)) return new AiKeyRejectedError("Gemini rejected the API key. Update it in Settings → Tools, then retry.");
+  if (error.status === 429) {
+    return new AiBusyError("Gemini says this key's quota is used up for now (free keys have small per-minute and daily limits; daily ones reset at midnight Pacific time). Retry later, or switch to Claude in Settings → Tools.");
+  }
+  if (error.status === 503 || error.status === 504) return new AiBusyError(`Gemini (${model}) is overloaded right now. Retry in a little while, or pick another model or switch to Claude in Settings → Tools.`);
   if (error.status === 400) return new AiRequestRejectedError(error.message);
   return error;
 }
