@@ -171,11 +171,11 @@ export function PostEditor({ post: initial, connected, defaultScheduledAt = null
         onChange={(e) => update({ title: e.target.value })}
         disabled={locked}
         placeholder="Untitled post"
-        className="mb-6 w-full bg-transparent text-[30px] leading-tight font-semibold tracking-tight outline-none placeholder:text-fg-subtle disabled:opacity-90"
+        className="mb-6 w-full bg-transparent text-2xl leading-tight sm:text-[30px] font-semibold tracking-tight outline-none placeholder:text-fg-subtle disabled:opacity-90"
         aria-label="Post title"
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,440px)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,440px)]">
         <div className="space-y-5">
           {post?.status === "changes_requested" && post.reviewNote && (
             <Callout tone="warning" icon={<MessageSquareQuote />} title="Your feedback">{post.reviewNote}</Callout>
@@ -346,16 +346,30 @@ export function PostEditor({ post: initial, connected, defaultScheduledAt = null
 
       {!locked && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-end gap-2 px-4 pb-4 sm:px-6 lg:px-8">
-            <div className="glass-strong pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl p-2 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8)]">
-              <Button variant="ghost" loading={busy === "save"} disabled={pending} onClick={() => submit("save")}>{isApproved ? "Save changes" : "Save draft"}</Button>
-              {canReview && <Button loading={busy === "review"} disabled={pending} onClick={() => submit("review")}><Send />Send for review</Button>}
-              {!isApproved && (
-                <Button variant="secondary" loading={busy === "approve"} disabled={pending || !draft.scheduledAt} onClick={() => submit("approve")} title={draft.scheduledAt ? undefined : "Pick a date and time first"}>
-                  <CalendarCheck2 />Approve &amp; schedule
+          <div className="mx-auto flex max-w-[1440px] items-center justify-end px-3 pb-3 sm:px-6 sm:pb-4 lg:px-8">
+            <div className="glass-strong pointer-events-auto flex w-full items-center justify-between gap-1.5 rounded-2xl p-1.5 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8)] sm:w-auto sm:justify-start sm:gap-2 sm:p-2">
+              <Button variant="ghost" className="flex-1 gap-1.5 px-2.5 sm:flex-none sm:gap-2 sm:px-4" loading={busy === "save"} disabled={pending} onClick={() => submit("save")}>
+                <span className="sm:hidden">Save</span>
+                <span className="hidden sm:inline">{isApproved ? "Save changes" : "Save draft"}</span>
+              </Button>
+              {canReview && (
+                <Button className="flex-1 gap-1.5 px-2.5 sm:flex-none sm:gap-2 sm:px-4" loading={busy === "review"} disabled={pending} onClick={() => submit("review")}>
+                  <Send />
+                  <span className="sm:hidden">Review</span>
+                  <span className="hidden sm:inline">Send for review</span>
                 </Button>
               )}
-              <Button variant="primary" disabled={pending} onClick={() => setConfirmPublish(true)}><Zap />Publish now</Button>
+              {!isApproved && (
+                <Button variant="secondary" className="px-2.5 sm:px-4" loading={busy === "approve"} disabled={pending || !draft.scheduledAt} onClick={() => submit("approve")} title={draft.scheduledAt ? "Approve & schedule" : "Pick a date and time first"} aria-label="Approve & schedule">
+                  <CalendarCheck2 />
+                  <span className="hidden sm:inline">Approve &amp; schedule</span>
+                </Button>
+              )}
+              <Button variant="primary" className="flex-1 gap-1.5 px-2.5 sm:flex-none sm:gap-2 sm:px-4" disabled={pending} onClick={() => setConfirmPublish(true)}>
+                <Zap />
+                <span className="sm:hidden">Publish</span>
+                <span className="hidden sm:inline">Publish now</span>
+              </Button>
             </div>
           </div>
         </div>

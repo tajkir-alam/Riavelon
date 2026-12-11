@@ -53,11 +53,11 @@ export default async function DeskPage() {
 
       <section className="glass-strong relative mb-7 overflow-hidden rounded-[var(--radius-xl)] p-6 sm:p-8">
         <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-aurora opacity-25 blur-3xl" />
-        <div className="relative flex flex-wrap items-center gap-6">
+        <div className="relative flex flex-col items-start gap-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
           <RiavelonOrb size={76} hue={employee.hue} state={working.length ? "working" : onShift ? "idle" : "offline"} />
           <div className="min-w-0 flex-1">
             <p className="label-mono mb-2">{new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p>
-            <h1 className="text-[30px] leading-tight font-semibold tracking-tight">
+            <h1 className="text-2xl leading-tight font-semibold tracking-tight sm:text-[30px]">
               {greeting(hour)}, {firstName}.
             </h1>
             <p className="mt-1.5 text-[15px] text-fg-muted">
@@ -105,7 +105,7 @@ export default async function DeskPage() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-6">
           <Panel title="Needs your attention" count={attention} empty="Nothing needs you right now.">
             {desk.review.map((a) => (
@@ -152,7 +152,7 @@ export default async function DeskPage() {
                 {employee.name}&apos;s suggestions for week one
               </h2>
               <p className="mb-4 text-[13px] text-fg-muted">Proposed after reading your handbook. Assign one to get started.</p>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {desk.starters.map((s) => {
                   const Icon = WORK_ICONS[s.type];
                   return (

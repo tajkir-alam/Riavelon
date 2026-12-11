@@ -16,7 +16,7 @@ export default async function OnboardingPage() {
 
   if (!canManage(role)) {
     return (
-      <main className="grid min-h-dvh place-items-center p-6">
+      <main className="grid min-h-dvh grid-cols-1 place-items-center p-4 sm:p-6">
         <div className="glass-strong max-w-md rounded-3xl p-8 text-center">
           <RiavelonOrb size={64} state="thinking" hue={employee.hue} className="mx-auto mb-6" />
           <h1 className="text-xl font-semibold tracking-tight">{employee.name} is still being onboarded</h1>

@@ -17,7 +17,7 @@ export default async function InvitePage({ params }: { params: Promise<{ id: str
   const valid = invitation && workspace && invitation.status === "pending" && invitation.expiresAt > new Date();
 
   return (
-    <main className="grid min-h-dvh place-items-center p-6">
+    <main className="grid min-h-dvh grid-cols-1 place-items-center p-4 sm:p-6">
       <div className="glass-strong w-full max-w-md rounded-3xl p-8 text-center">
         <RiavelonOrb size={64} className="mx-auto mb-6" />
         {!valid ? (

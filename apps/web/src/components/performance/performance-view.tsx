@@ -78,7 +78,7 @@ export function PerformanceView({ report, employeeName, monthlySalary }: { repor
         />
       )}
 
-      <section aria-label="Key figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Key figures" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Deliverables made" value={compactNumber(made.total)} icon={<PackageCheck />} hint={OUTPUT_KINDS.map((k) => `${made[k]} ${OUTPUT_LABELS[k].toLowerCase()}`).join(" · ")} />
         <StatCard label="Posts published" value={compactNumber(report.published)} icon={<Send />} tone="accent" hint="Went live on your channels" />
         <StatCard
@@ -101,7 +101,7 @@ export function PerformanceView({ report, employeeName, monthlySalary }: { repor
         <StatCard label="Riavelon cost" value={usd(cost.total)} icon={<Wallet />} tone="success" hint={`AI and tools · ${report.range} days`} />
       </section>
 
-      <section aria-label="Cost compared with a junior" className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+      <section aria-label="Cost compared with a junior" className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <Card className="relative overflow-hidden p-6">
           <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-aurora opacity-15 blur-3xl" />
           <p className="label-mono">Cost vs. a hire</p>
@@ -138,7 +138,7 @@ export function PerformanceView({ report, employeeName, monthlySalary }: { repor
         </ChartCard>
       </section>
 
-      <section aria-label="Output and spend over time" className="mt-6 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+      <section aria-label="Output and spend over time" className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <ChartCard
           title="Output per day"
           description="Deliverables Riavelon created, by kind"
@@ -166,7 +166,7 @@ export function PerformanceView({ report, employeeName, monthlySalary }: { repor
         </ChartCard>
       </section>
 
-      <section aria-label="Approval and work mix" className="mt-6 grid gap-4 lg:grid-cols-2">
+      <section aria-label="Approval and work mix" className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ChartCard
           title="Approval funnel"
           description="Assignments created in this period and how far they got"
@@ -202,7 +202,7 @@ export function PerformanceView({ report, employeeName, monthlySalary }: { repor
         </ChartCard>
       </section>
 
-      <section aria-label="Recent work and feedback" className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+      <section aria-label="Recent work and feedback" className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Card className="p-5">
           <h3 className="text-[15px] font-semibold tracking-tight">Recent hand-ins</h3>
           {report.recentHandIns.length ? (

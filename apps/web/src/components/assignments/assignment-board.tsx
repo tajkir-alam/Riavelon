@@ -80,12 +80,12 @@ export function AssignmentBoard({ cards }: { cards: BoardCard[] }) {
       </div>
 
       {view === "board" ? (
-        <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          <div className="grid min-w-[1100px] grid-cols-5 gap-4">
+        <div className="-mx-4 snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:snap-none lg:px-8">
+          <div className="grid w-max auto-cols-[min(82vw,300px)] grid-flow-col gap-4 lg:w-auto lg:min-w-[1100px] lg:grid-flow-row lg:grid-cols-5">
             {COLUMNS.map(({ status, hint }) => {
               const items = filtered.filter((c) => c.status === status || (status === "done" && c.status === "cancelled"));
               return (
-                <section key={status} className="flex min-h-[320px] flex-col rounded-[var(--radius-lg)] border border-border bg-white/[0.015] p-2.5">
+                <section key={status} className="flex min-h-[320px] snap-start flex-col rounded-[var(--radius-lg)] border border-border bg-white/[0.015] p-2.5">
                   <header className="mb-2.5 flex items-center gap-2 px-1.5 pt-1">
                     <span className={cn("size-2 rounded-full", { todo: "bg-fg-subtle", in_progress: "bg-primary", waiting: "bg-warning", review: "bg-accent", done: "bg-success", cancelled: "bg-fg-subtle" }[status])} />
                     <h2 className="text-[13px] font-semibold">{STATUS_META[status].column}</h2>

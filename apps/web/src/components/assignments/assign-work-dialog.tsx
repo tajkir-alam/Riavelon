@@ -120,9 +120,9 @@ export function AssignWorkDialog({ defaultPlatforms }: { defaultPlatforms: Platf
 
         <AnimatePresence mode="wait" initial={false}>
           {step === "type" ? (
-            <motion.div key="type" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.18 }} className="p-6">
+            <motion.div key="type" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.18 }} className="p-4 sm:p-6">
               <p className="label-mono mb-3">What kind of work?</p>
-              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {WORK_TYPES.map((w) => {
                   const TypeIcon = WORK_ICONS[w.id];
                   return (
@@ -130,14 +130,16 @@ export function AssignWorkDialog({ defaultPlatforms }: { defaultPlatforms: Platf
                       key={w.id}
                       type="button"
                       onClick={() => pickType(w.id)}
-                      className="group glass relative overflow-hidden rounded-2xl p-4 text-left transition-all hover:-translate-y-0.5 hover:border-border-strong"
+                      className="group glass relative flex items-start gap-3 overflow-hidden rounded-2xl p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-border-strong sm:block sm:p-4"
                     >
                       <div className="pointer-events-none absolute -top-12 -right-12 size-32 rounded-full opacity-0 blur-2xl transition-opacity group-hover:opacity-40" style={{ background: WORK_HUES[w.id] }} />
-                      <div className="mb-3 grid size-9 place-items-center rounded-xl ring-1 ring-white/10" style={{ background: `${WORK_HUES[w.id]}22`, color: WORK_HUES[w.id] }}>
+                      <div className="grid size-9 shrink-0 place-items-center rounded-xl ring-1 ring-white/10 sm:mb-3" style={{ background: `${WORK_HUES[w.id]}22`, color: WORK_HUES[w.id] }}>
                         <TypeIcon className="size-[18px]" />
                       </div>
-                      <div className="text-[14px] font-semibold">{w.label}</div>
-                      <div className="mt-1 text-[12.5px] leading-snug text-fg-muted">{w.tagline}</div>
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-semibold">{w.label}</div>
+                        <div className="mt-1 text-[12.5px] leading-snug text-fg-muted">{w.tagline}</div>
+                      </div>
                     </button>
                   );
                 })}
@@ -145,7 +147,7 @@ export function AssignWorkDialog({ defaultPlatforms }: { defaultPlatforms: Platf
             </motion.div>
           ) : (
             <motion.div key="brief" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.18 }}>
-              <div className="grid gap-6 p-6 lg:grid-cols-[1fr_280px]">
+              <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_280px]">
                 <div className="flex min-w-0 flex-col gap-4">
                   <button type="button" onClick={() => setStep("type")} className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-white/[0.03] py-1 pr-3 pl-1 text-[12.5px] text-fg-muted transition-colors hover:text-fg">
                     <span className="grid size-6 place-items-center rounded-full" style={{ background: `${WORK_HUES[draft.type]}26`, color: WORK_HUES[draft.type] }}>
@@ -159,7 +161,7 @@ export function AssignWorkDialog({ defaultPlatforms }: { defaultPlatforms: Platf
                     <Input autoFocus value={draft.title} maxLength={140} placeholder={work.titlePlaceholder} onChange={(e) => patch({ title: e.target.value })} />
                   </Field>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {work.fields.map((field) => (
                       <BriefInput key={field.key} field={field} value={draft.fields[field.key]} onChange={(v) => setField(field.key, v)} />
                     ))}

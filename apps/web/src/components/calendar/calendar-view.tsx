@@ -119,7 +119,7 @@ export function CalendarView({ initialPosts, unscheduled: initialUnscheduled, in
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="glass overflow-hidden rounded-[var(--radius-lg)]">
           {view === "month" ? (
             <MonthGrid days={range.days} cursor={cursor} today={today} selected={selected} byDay={byDay} colorBy={colorBy} tz={tz} onSelect={setSelected} />
@@ -178,7 +178,7 @@ function MonthCell({ dayKey, inMonth, isToday, isSelected, posts, colorBy, tz, o
       ref={setNodeRef}
       onClick={() => onSelect(dayKey)}
       className={cn(
-        "group relative min-h-[118px] cursor-pointer border-r border-b border-border p-1.5 transition-colors [&:nth-child(7n)]:border-r-0",
+        "group relative min-h-16 cursor-pointer border-r border-b border-border p-1 transition-colors sm:min-h-[118px] sm:p-1.5 [&:nth-child(7n)]:border-r-0",
         !inMonth && "bg-black/20",
         isSelected && "bg-white/[0.035]",
         isOver && "bg-primary/10 ring-1 ring-primary/50 ring-inset",
@@ -190,7 +190,10 @@ function MonthCell({ dayKey, inMonth, isToday, isSelected, posts, colorBy, tz, o
           <Plus className="size-3.5" />
         </Link>
       </div>
-      <div className="space-y-1">
+      <div className="flex flex-wrap gap-1 px-1 sm:hidden" aria-label={`${posts.length} post${posts.length === 1 ? "" : "s"}`}>
+        {posts.slice(0, 4).map((p) => <span key={p.id} className="size-1.5 rounded-full" style={{ background: colorOf(p, colorBy) }} />)}
+      </div>
+      <div className="hidden space-y-1 sm:block">
         {shown.map((p) => <DraggableChip key={p.id} post={p} colorBy={colorBy} tz={tz} />)}
         {posts.length > shown.length && <p className="px-1.5 font-mono text-[10.5px] text-fg-subtle">+{posts.length - shown.length} more</p>}
       </div>

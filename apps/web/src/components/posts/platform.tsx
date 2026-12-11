@@ -66,9 +66,9 @@ export function PlatformToggle({ platform, active, connected, onClick }: { platf
       <PlatformGlyph platform={platform} size={24} />
       <span className="min-w-0">
         <span className="block truncate text-[13px] font-medium">{info.label}</span>
-        <span className={cn("block text-[10.5px]", connected ? "text-success" : "text-fg-subtle")}>{connected ? "Connected" : "No channel yet"}</span>
+        <span className={cn("block truncate text-[10.5px]", connected ? "text-success" : "text-fg-subtle")}>{connected ? "Connected" : "No channel yet"}</span>
       </span>
-      <span className={cn("ml-auto size-4 shrink-0 rounded-full border transition-all", active ? "border-transparent bg-aurora" : "border-border-strong")} />
+      <span className={cn("ml-auto hidden size-4 shrink-0 rounded-full border transition-all sm:block", active ? "border-transparent bg-aurora" : "border-border-strong")} />
     </button>
   );
 }

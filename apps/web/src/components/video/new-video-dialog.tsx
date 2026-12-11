@@ -236,7 +236,7 @@ export function NewVideoDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                 </Button>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="glass flex items-center gap-3 rounded-2xl p-3 sm:col-span-1">
                   <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
                     <Music2 className="size-4" />
@@ -277,7 +277,8 @@ export function NewVideoDialog({ open, onOpenChange }: { open: boolean; onOpenCh
             {step === "setup" ? (
               <>
                 <Button variant="ghost" className="mr-auto" loading={pending} onClick={createBlank}>
-                  Start from a blank timeline
+                  <span className="sm:hidden">Blank timeline</span>
+                  <span className="hidden sm:inline">Start from a blank timeline</span>
                 </Button>
                 <Button variant="primary" onClick={() => setStep("scenes")}>
                   Next: scenes
