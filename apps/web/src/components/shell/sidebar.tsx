@@ -21,10 +21,20 @@ const subscribeSidebar = (listener: () => void) => {
 };
 const isCollapsedStored = () => localStorage.getItem(SIDEBAR_KEY) === "collapsed";
 
+const COMPACT_QUERY = "(max-width: 1023px)";
+const subscribeCompact = (listener: () => void) => {
+  const query = window.matchMedia(COMPACT_QUERY);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+};
+const isCompactScreen = () => window.matchMedia(COMPACT_QUERY).matches;
+
 export function Sidebar() {
-  const collapsed = useSyncExternalStore(subscribeSidebar, isCollapsedStored, () => false);
+  const stored = useSyncExternalStore(subscribeSidebar, isCollapsedStored, () => false);
+  const compact = useSyncExternalStore(subscribeCompact, isCompactScreen, () => false);
+  const collapsed = stored || compact;
   const toggle = () => {
-    localStorage.setItem(SIDEBAR_KEY, collapsed ? "open" : "collapsed");
+    localStorage.setItem(SIDEBAR_KEY, stored ? "open" : "collapsed");
     sidebarListeners.forEach((listener) => listener());
   };
 
@@ -38,7 +48,7 @@ export function Sidebar() {
       <div className={cn("flex h-16 items-center gap-2.5 px-5", collapsed && "justify-center px-0")}>
         <Link href="/" className="flex items-center gap-2.5">
           <div className="grid size-8 place-items-center rounded-xl bg-aurora shadow-[0_0_24px_-4px_rgb(139_124_255/0.8)]">
-            <span className="text-[15px] font-black text-white">N</span>
+            <span className="text-[15px] font-black text-white">R</span>
           </div>
           {!collapsed && <span className="text-[17px] font-semibold tracking-tight">Riavelon</span>}
         </Link>
@@ -69,7 +79,7 @@ export function Sidebar() {
       <div className="border-t border-border p-3">
         <ul className="mb-2">
           <NavLink item={SETTINGS_ITEM} collapsed={collapsed} />
-          {collapsed && (
+          {collapsed && !compact && (
             <li>
               <button onClick={toggle} className="flex h-9 w-full items-center justify-center rounded-xl text-fg-subtle hover:bg-surface-hover hover:text-fg" aria-label="Expand sidebar">
                 <PanelLeftOpen className="size-4" />
