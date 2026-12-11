@@ -68,3 +68,10 @@ Range 7/30/90 days: shipped (posts published, designs, videos), approval rate fi
 - Channels: connect per platform with guided credential forms, test, disconnect.
 - Team: members, roles, invite by email (Better Auth organizations).
 - Account: profile, password.
+
+## Super admin (`/admin`)
+Platform-wide console for the server operator (`user.role = superadmin`), outside any workspace.
+- Overview: accounts, new sign-ups this week, workspaces, active sessions, suspended accounts, all-time output, AI spend this month.
+- Users: search and filter (everyone, super admins, suspended); per account: workspaces and roles, sign-in methods, devices and IPs of recent sessions. Actions: sign in as, make/remove super admin, mark email verified, set password (signs them out), sign out of all devices, suspend (with reason and duration) / restore, delete (also deletes workspaces where they are the only member).
+- Workspaces: search; owner, members, assignments, posts, AI spend this month. Actions: open as owner, sign in as any member, delete.
+- While signed in as someone, a banner on every page shows who and returns to the console.

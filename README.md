@@ -41,6 +41,17 @@ pnpm dev                        # web on http://localhost:3000 + the worker
 
 Sign up, create a workspace, go through the onboarding interview, add your Claude key in Settings → Tools, and assign the first piece of work.
 
+### Super admin
+
+The super admin console at `/admin` is for whoever runs this server. It lists every account (email, sign-up date, last sign-in and device) and every workspace, and lets you sign in as any user, suspend or restore accounts, set passwords, sign people out, promote other super admins, and delete accounts or workspaces.
+
+Make your account a super admin in either of two ways:
+
+- Add your email to `RIAVELON_SUPER_ADMINS` in `.env` (comma-separated for several people) and restart. The account becomes a super admin when it signs up or next signs in. This also works on a production server.
+- After signing up, run `pnpm admin:grant you@company.com` (add `--revoke` to undo).
+
+Then open **Super admin** from your account menu, or go to `/admin`.
+
 ## How it fits together
 
 ```
@@ -51,7 +62,7 @@ packages/core Shared domain: database schema and repositories, AI employee, queu
 ```
 
 - **PostgreSQL** (Drizzle ORM) holds everything, including the job queue (pg-boss), so there is one stateful service to run and back up.
-- **Better Auth** handles accounts; organizations are workspaces, with owner / admin / member roles and email invitations.
+- **Better Auth** handles accounts; organizations are workspaces, with owner / admin / member roles and email invitations. Its admin plugin adds the platform-wide super admin role.
 - **S3-compatible storage** holds media (SeaweedFS in development; AWS S3, Cloudflare R2, Backblaze B2 or the bundled SeaweedFS in production). A local-disk driver exists for single-server installs.
 - **Riavelon's work sessions** run in the worker as a Claude (Opus 5.5) tool-use loop: it reads the handbook, the brief and the history, uses tools to create posts, designs, videos and documents, and finishes by handing in or asking a question. Every session's transcript and cost is stored.
 - **Rendering**: the worker opens the same canvas code the editors use in headless Chromium (Playwright), captures designs as images and videos frame by frame, and encodes MP4 with ffmpeg.
@@ -67,6 +78,7 @@ Read `docs/` for the full analysis, architecture decisions, the AI employee desi
 | `pnpm typecheck` / `pnpm lint` / `pnpm test` | Checks |
 | `pnpm db:generate` | Create a migration after changing `packages/core/src/db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations (the worker also applies them on start) |
+| `pnpm admin:grant <email>` | Make an existing account a super admin (`--revoke` to undo) |
 | `pnpm infra:up` / `pnpm infra:down` | Development database and storage |
 
 ## Deploy

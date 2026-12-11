@@ -32,7 +32,7 @@
 | Concern | Choice |
 |---|---|
 | Web | Next.js 16 (App Router, React 19, server actions + route handlers as BFF), Tailwind v4, radix-ui, motion |
-| Auth | **Better Auth**: email/password, sessions, password reset, **organization plugin = workspaces**, invitations, roles, rate limiting |
+| Auth | **Better Auth**: email/password, sessions, password reset, **organization plugin = workspaces**, invitations, roles, rate limiting, **admin plugin = super admins** |
 | Database | **PostgreSQL 16+** via Drizzle ORM (`postgres` driver), SQL migrations committed |
 | Queue / cron | **pg-boss** (Postgres-backed: retries, singleton keys, cron schedules) |
 | Worker | Node 22+ service (`apps/worker`): agent runs, publishing, automations, media rendering |
@@ -51,6 +51,7 @@
 - **ADR-4 AI credentials.** Workspace key (AES-256-GCM encrypted) → else platform `ANTHROPIC_API_KEY` if the operator enables `RIAVELON_PLATFORM_AI=on`. Monthly budget per workspace enforced before each call.
 - **ADR-5 No `cacheComponents`.** Every screen is per-request tenant data; PPR adds build-time traps with no benefit.
 - **ADR-6 Postgres as queue.** pg-boss keeps infra to two services (Postgres + S3) and gives transactional job enqueueing.
+- **ADR-7 Two role layers.** Workspace roles (`member.role`: owner, admin, member) govern a tenant. The platform role (`user.role`: user, superadmin) governs the server and is checked by `requireSuperAdmin()` / `adminAction()`. A super admin reaches tenant data only by signing in as a member (Better Auth impersonation, 1 hour, banner on every page, original session restored on exit), so every tenant read still goes through `requireWorkspace()`. Super admins are seeded from `RIAVELON_SUPER_ADMINS` at sign-up or with `pnpm admin:grant`.
 
 ## Repository layout
 ```

@@ -39,3 +39,4 @@ Docs: 00-discovery · 01-architecture · 02-ai-employee · 03-design-system · 0
 - v1 single-app SQLite prototype discarded at owner's request; UI kit, shell and design tokens kept in apps/web.
 - 2026-12-10: AI core + management modules built; five parallel streams for studio, video, social, handbook/onboarding/settings, responsibilities/performance.
 - 2026-12-11: streams merged; design tools added; lint unblocked and 20 hook errors fixed; e2e run (signup → onboarding → 18 pages → assignment) found and fixed the calendar Date-binding 500 and the bundled-worker migrations path.
+- 2026-12-11: responsive pass (24 pages × 5 viewports, 0 overflow). Super admin console (`/admin`, Better Auth admin plugin, impersonation, suspend, migration 0001), password show/hide toggle, forgot-password link moved under the field.
