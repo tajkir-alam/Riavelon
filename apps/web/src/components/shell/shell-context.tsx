@@ -14,6 +14,10 @@ export type ShellData = {
   tools: ToolsStatus;
   counts: { review: number; inbox: number; active: number; waiting: number };
   working: number;
+  /** Platform super admin: shows the link to /admin. */
+  superAdmin: boolean;
+  /** A super admin is signed in as this user. */
+  impersonating: boolean;
 };
 
 const ShellContext = createContext<ShellData | null>(null);

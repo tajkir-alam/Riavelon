@@ -2,20 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, Plus, Search, Settings } from "lucide-react";
+import { LogOut, Menu, Plus, Search, Settings, ShieldCheck, Undo2 } from "lucide-react";
 import { Button, Kbd } from "@/components/ui";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useReturnToAdmin } from "./impersonation-banner";
 import { NAV_GROUPS, SETTINGS_ITEM, isActive } from "./nav";
 import { useShell } from "./shell-context";
 import { useUi } from "./ui-store";
 
 export function Topbar() {
-  const { user } = useShell();
+  const { user, superAdmin, impersonating } = useShell();
   const router = useRouter();
+  const returnToAdmin = useReturnToAdmin();
   const logout = async () => {
     await authClient.signOut();
     router.replace("/login");
@@ -58,6 +60,16 @@ export function Topbar() {
             <DropdownMenuItem asChild>
               <Link href="/settings"><Settings />Settings</Link>
             </DropdownMenuItem>
+            {superAdmin && (
+              <DropdownMenuItem asChild>
+                <Link href="/admin"><ShieldCheck />Super admin</Link>
+              </DropdownMenuItem>
+            )}
+            {impersonating && (
+              <DropdownMenuItem onSelect={() => returnToAdmin(user.id)}>
+                <Undo2 />Back to super admin
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => logout()}>
               <LogOut />Sign out
             </DropdownMenuItem>
@@ -72,11 +84,13 @@ export function MobileNav() {
   const pathname = usePathname();
   const open = useUi((s) => s.mobileNavOpen);
   const setOpen = useUi((s) => s.setMobileNavOpen);
+  const { superAdmin } = useShell();
+  const account = superAdmin ? [SETTINGS_ITEM, { href: "/admin", label: "Super admin", icon: ShieldCheck }] : [SETTINGS_ITEM];
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent title="Riavelon" width="max-w-xs" className="!right-auto !left-2">
         <nav className="p-3">
-          {[...NAV_GROUPS, { label: "Account", items: [SETTINGS_ITEM] }].map((group) => (
+          {[...NAV_GROUPS, { label: "Account", items: account }].map((group) => (
             <div key={group.label} className="mb-4">
               <div className="label-mono mb-1.5 px-3">{group.label}</div>
               {group.items.map((item) => (
