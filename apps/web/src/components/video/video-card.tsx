@@ -66,7 +66,7 @@ export function VideoCard({ video, onRename, onDuplicate, onDelete }: { video: V
                 #{video.assignment.number}
               </Link>
             )}
-            <span>· {formatDistanceToNow(new Date(video.updatedAt), { addSuffix: true })}</span>
+            <span suppressHydrationWarning>· {formatDistanceToNow(new Date(video.updatedAt), { addSuffix: true })}</span>
           </div>
         </div>
         <DropdownMenu>

@@ -51,7 +51,7 @@ export function SchedulePicker({ value, onChange, timeZone, disabled }: { value:
           ))}
         </div>
       )}
-      <p className={cn("flex items-center gap-1.5 text-xs", past ? "text-warning" : "text-fg-subtle")}>
+      <p suppressHydrationWarning className={cn("flex items-center gap-1.5 text-xs", past ? "text-warning" : "text-fg-subtle")}>
         <CalendarClock className="size-3.5" />
         {!value ? "Not scheduled yet. Pick a slot or publish it right away." : past ? "This time is in the past." : `Goes out in ${formatDistanceToNowStrict(new Date(value))} (${timeZone}).`}
       </p>

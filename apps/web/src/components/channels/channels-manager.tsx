@@ -48,7 +48,7 @@ export function ChannelsManager({ initial, canManage }: { initial: ChannelDTO[];
         <section>
           <h2 className="text-[17px] font-semibold tracking-tight">Add a channel</h2>
           <p className="mt-0.5 mb-4 text-[13px] text-fg-muted">Riavelon uses each platform&apos;s official API with your own keys. Platforms without an open API can go through a webhook or a manual hand-off.</p>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {ADAPTER_IDS.map((id) => {
               const info = ADAPTERS_INFO[id];
               const count = channels.filter((c) => c.adapter === id).length;
@@ -120,7 +120,7 @@ function ChannelRow({ channel, canManage, onReconnect, onRemoved, onTested }: { 
         </p>
         <p className="truncate text-[12.5px] text-fg-muted">
           {channel.handle}
-          <span className="text-fg-subtle"> · {channel.lastUsedAt ? `last used ${formatDistanceToNow(new Date(channel.lastUsedAt), { addSuffix: true })}` : `added ${formatDistanceToNow(new Date(channel.createdAt), { addSuffix: true })}`}</span>
+          <span suppressHydrationWarning className="text-fg-subtle"> · {channel.lastUsedAt ? `last used ${formatDistanceToNow(new Date(channel.lastUsedAt), { addSuffix: true })}` : `added ${formatDistanceToNow(new Date(channel.createdAt), { addSuffix: true })}`}</span>
         </p>
         {!healthy && channel.lastError && <p className="mt-1 text-[12px] text-danger">{channel.lastError}</p>}
       </div>

@@ -46,7 +46,7 @@ export function AssignmentCard({ card, hue, compact }: { card: BoardCard; hue: n
       {!compact && (
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-fg-subtle">
           {card.dueAt && (
-            <span className={cn("inline-flex items-center gap-1", overdue && "text-danger")}>
+            <span suppressHydrationWarning className={cn("inline-flex items-center gap-1", overdue && "text-danger")}>
               <CalendarClock className="size-3" />
               {overdue ? "Overdue" : `Due ${formatDistanceToNowStrict(card.dueAt, { addSuffix: true })}`}
             </span>
@@ -63,7 +63,7 @@ export function AssignmentCard({ card, hue, compact }: { card: BoardCard; hue: n
               Round {card.revisions + 1}
             </span>
           )}
-          <span className="ml-auto">{formatDistanceToNowStrict(card.updatedAt, { addSuffix: true })}</span>
+          <span suppressHydrationWarning className="ml-auto">{formatDistanceToNowStrict(card.updatedAt, { addSuffix: true })}</span>
         </div>
       )}
     </Link>

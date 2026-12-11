@@ -165,7 +165,7 @@ function DesignCard({ design, kit }: { design: DesignCardDTO; kit: BrandKit }) {
           <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-fg-subtle">
             <span className="truncate">{preset?.label ?? "Custom size"}</span>
             <span>·</span>
-            <span className="shrink-0">{formatDistanceToNow(new Date(design.updatedAt), { addSuffix: true })}</span>
+            <span suppressHydrationWarning className="shrink-0">{formatDistanceToNow(new Date(design.updatedAt), { addSuffix: true })}</span>
           </div>
           {design.assignment && (
             <div className="mt-2 flex items-center gap-1 truncate text-[11px] text-accent">

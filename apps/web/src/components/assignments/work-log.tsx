@@ -96,7 +96,7 @@ function Marker({ event, hue }: { event: Event; hue: number }) {
 
 function When({ date }: { date: Date }) {
   return (
-    <time dateTime={date.toISOString()} title={format(date, "PPpp")} className="text-[11px] text-fg-subtle">
+    <time suppressHydrationWarning dateTime={date.toISOString()} title={format(date, "PPpp")} className="text-[11px] text-fg-subtle">
       {formatDistanceToNowStrict(date, { addSuffix: true })}
     </time>
   );
