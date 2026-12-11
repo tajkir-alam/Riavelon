@@ -244,8 +244,8 @@ class CloudinaryDriver implements StorageDriver {
   private folder = env().CLOUDINARY_FOLDER;
 
   constructor() {
-    const url = new URL(env().CLOUDINARY_URL!);
-    cloudinary.config({ cloud_name: url.hostname, api_key: decodeURIComponent(url.username), api_secret: decodeURIComponent(url.password), secure: true });
+    const e = env();
+    cloudinary.config({ cloud_name: e.CLOUDINARY_CLOUD_NAME, api_key: e.CLOUDINARY_API_KEY, api_secret: e.CLOUDINARY_API_SECRET, secure: true });
   }
 
   private ref(key: string) {

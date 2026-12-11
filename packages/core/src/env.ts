@@ -21,8 +21,10 @@ const EnvSchema = z.object({
   S3_FORCE_PATH_STYLE: bool.default(true),
   S3_PUBLIC_ENDPOINT: z.string().optional(),
   LOCAL_STORAGE_DIR: z.string().default("./storage"),
-  /** cloudinary://<api_key>:<api_secret>@<cloud_name>, from the Cloudinary dashboard. */
-  CLOUDINARY_URL: z.string().regex(/^cloudinary:\/\/[^:]+:[^@]+@[\w-]+$/, "CLOUDINARY_URL must look like cloudinary://key:secret@cloud_name").optional().or(z.literal("")),
+  /** From the Cloudinary dashboard (Settings → API Keys). */
+  CLOUDINARY_CLOUD_NAME: z.string().trim().optional(),
+  CLOUDINARY_API_KEY: z.string().trim().optional(),
+  CLOUDINARY_API_SECRET: z.string().trim().optional(),
   /** Root folder in the Cloudinary media library. Use a different one per environment (riavelon-dev, riavelon). */
   CLOUDINARY_FOLDER: z.string().regex(/^[\w-]+$/, "CLOUDINARY_FOLDER may only use letters, numbers, - and _").default("riavelon"),
   /** Largest file per kind, in MB. Defaults match Cloudinary's free tier; raise them for S3. Applies to uploads, renders, stock and AI images. */
@@ -39,9 +41,9 @@ const EnvSchema = z.object({
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(4),
   RENDER_BASE_URL: z.string().default("http://localhost:3000"),
   LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).default("info"),
-}).refine((e) => e.STORAGE_DRIVER !== "cloudinary" || Boolean(e.CLOUDINARY_URL), {
-  path: ["CLOUDINARY_URL"],
-  message: "STORAGE_DRIVER=cloudinary needs CLOUDINARY_URL",
+}).refine((e) => e.STORAGE_DRIVER !== "cloudinary" || Boolean(e.CLOUDINARY_CLOUD_NAME && e.CLOUDINARY_API_KEY && e.CLOUDINARY_API_SECRET), {
+  path: ["STORAGE_DRIVER"],
+  message: "STORAGE_DRIVER=cloudinary needs CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET",
 });
 
 export type Env = z.infer<typeof EnvSchema>;

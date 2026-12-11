@@ -9,7 +9,9 @@ x-env: &env
   RIAVELON_SUPER_ADMINS: ${RIAVELON_SUPER_ADMINS:-}
   DATABASE_URL: postgres://${POSTGRES_USER:-riavelon}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-riavelon}
   STORAGE_DRIVER: ${STORAGE_DRIVER:-s3}
-  CLOUDINARY_URL: ${CLOUDINARY_URL:-}
+  CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+  CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+  CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
   CLOUDINARY_FOLDER: ${CLOUDINARY_FOLDER:-riavelon}
   MAX_IMAGE_UPLOAD_MB: ${MAX_IMAGE_UPLOAD_MB:-10}
   MAX_VIDEO_UPLOAD_MB: ${MAX_VIDEO_UPLOAD_MB:-100}
@@ -45,7 +47,7 @@ services:
       retries: 20
 
   # Bundled S3-compatible storage. Remove it and point S3_* at AWS S3, Cloudflare R2 or Backblaze B2 if you prefer,
-  # or remove it and set STORAGE_DRIVER=cloudinary with CLOUDINARY_URL.
+  # or remove it and set STORAGE_DRIVER=cloudinary with the CLOUDINARY_* keys.
   s3:
     image: chrislusf/seaweedfs:latest
     restart: unless-stopped
