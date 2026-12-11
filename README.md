@@ -23,7 +23,7 @@ There is no chat. Riavelon takes instructions through briefs, answers, reviews a
 External accounts, all optional except the first:
 
 - **Anthropic API key** (required for Riavelon to work): [console.anthropic.com](https://console.anthropic.com). Each workspace adds its own key in Settings → Tools, or the operator provides one for everyone with `RIAVELON_PLATFORM_AI=on` and `ANTHROPIC_API_KEY`.
-- **Cloudinary account** (free tier) if you'd rather not run S3 storage: set `STORAGE_DRIVER=cloudinary` and `CLOUDINARY_URL`.
+- **Cloudinary account** (free tier) if you'd rather not run S3 storage: set `STORAGE_DRIVER=cloudinary` and `CLOUDINARY_URL`. File size limits per type come from `MAX_IMAGE_UPLOAD_MB`, `MAX_VIDEO_UPLOAD_MB` and `MAX_AUDIO_UPLOAD_MB` (defaults 10 / 100 / 100, Cloudinary's free-tier caps).
 - **Pexels API key** (free) for stock photos and footage.
 - **OpenAI API key** for AI-generated images.
 - Credentials for the social channels you want to publish to (Settings → Channels explains each one).

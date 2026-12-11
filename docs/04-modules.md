@@ -69,6 +69,9 @@ Range 7/30/90 days: shipped (posts published, designs, videos), approval rate fi
 - Team: members, roles, invite by email (Better Auth organizations).
 - Account: profile, password.
 
+## Media limits
+Largest file per type from `MAX_IMAGE_UPLOAD_MB`, `MAX_VIDEO_UPLOAD_MB`, `MAX_AUDIO_UPLOAD_MB` (defaults 10 / 100 / 100). Checked when an upload is reserved (before any bytes are sent), again after it lands (oversized files are deleted), and for everything Riavelon stores itself (renders, stock imports, AI images). The upload box shows the current limits.
+
 ## Super admin (`/admin`)
 Platform-wide console for the server operator (`user.role = superadmin`), outside any workspace.
 - Overview: accounts, new sign-ups this week, workspaces, active sessions, suspended accounts, all-time output, AI spend this month.
