@@ -12,6 +12,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { v2 as cloudinary, type UploadApiOptions } from "cloudinary";
 import { SignJWT, jwtVerify } from "jose";
 import { env } from "./env";
 import { newId } from "./id";
@@ -36,14 +37,35 @@ export interface StorageDriver {
   ensureReady(): Promise<void>;
 }
 
-export function storageKey(workspaceId: string, ext: string, id = newId("obj")) {
-  const month = new Date().toISOString().slice(0, 7);
-  const cleanExt = ext.replace(/[^a-z0-9]/gi, "").toLowerCase() || "bin";
-  return `${workspaceId}/${month}/${id}.${cleanExt}`;
+export type StorageOrigin = "upload" | "stock" | "generated" | "render";
+export type StorageKind = "image" | "video" | "audio";
+
+const ORIGIN_FOLDER: Record<StorageOrigin, string> = { upload: "uploads", stock: "stock", generated: "generated", render: "renders" };
+const KIND_FOLDER: Record<StorageKind, string> = { image: "images", video: "videos", audio: "audio" };
+const segment = (value: string) => value.replace(/[^A-Za-z0-9_-]/g, "") || "unknown";
+
+/**
+ * Where a file lives, the same layout for every driver:
+ *   workspaces/<workspaceId>/uploads/<userId>/<images|videos|audio>/<yyyy-mm>/<assetId>.<ext>
+ *   workspaces/<workspaceId>/<stock|generated|renders>/<images|videos|audio>/<yyyy-mm>/<assetId>.<ext>
+ * Workspace first: the workspace owns its files, teammates share them, and deleting one removes a single folder.
+ */
+export function storageKey(input: { workspaceId: string; origin: StorageOrigin; kind: StorageKind; ext: string; userId?: string | null; id?: string; date?: Date }) {
+  const month = (input.date ?? new Date()).toISOString().slice(0, 7);
+  const ext = input.ext.replace(/[^a-z0-9]/gi, "").toLowerCase() || "bin";
+  const owner = input.origin === "upload" ? [ORIGIN_FOLDER.upload, segment(input.userId ?? "team")] : [ORIGIN_FOLDER[input.origin]];
+  return ["workspaces", segment(input.workspaceId), ...owner, KIND_FOLDER[input.kind], month, `${segment(input.id ?? newId("obj"))}.${ext}`].join("/");
 }
 
-function assertKey(key: string) {
-  if (!/^[A-Za-z0-9_-]+\/\d{4}-\d{2}\/[A-Za-z0-9_.-]+$/.test(key)) throw new Error(`Invalid storage key: ${key}`);
+/** Accepts the current layout and the older <workspaceId>/<yyyy-mm>/<file> keys. */
+export function assertKey(key: string) {
+  if (!/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+){1,6}\/[A-Za-z0-9_-]+\.[a-z0-9]+$/.test(key)) throw new Error(`Invalid storage key: ${key}`);
+}
+
+/** Upload target for drivers without presigned PUT URLs: the app receives the body and stores it. */
+async function appUploadUrl(key: string, contentType: string) {
+  const token = await signStorageToken(key, "put", 900);
+  return { url: `${env().APP_URL}/api/storage/upload?token=${encodeURIComponent(token)}`, headers: { "Content-Type": contentType } };
 }
 
 class S3Driver implements StorageDriver {
@@ -185,9 +207,8 @@ class LocalDriver implements StorageDriver {
     await rm(this.resolve(key), { force: true });
   }
 
-  async uploadUrl(key: string, contentType: string) {
-    const token = await signStorageToken(key, "put", 900);
-    return { url: `${env().APP_URL}/api/storage/upload?token=${encodeURIComponent(token)}`, headers: { "Content-Type": contentType } };
+  uploadUrl(key: string, contentType: string) {
+    return appUploadUrl(key, contentType);
   }
 
   async publicUrl(key: string, expiresInSeconds = 3600) {
@@ -200,10 +221,105 @@ class LocalDriver implements StorageDriver {
   }
 }
 
+const IMAGE_EXT = new Set(["png", "jpg", "jpeg", "webp", "gif"]);
+const VIDEO_EXT = new Set(["mp4", "webm", "mov", "mp3", "m4a", "wav", "ogg"]);
+
+/** Cloudinary keeps images, video+audio and other files ("raw") apart; image and video ids drop the extension. */
+export function cloudinaryRef(key: string, folder: string) {
+  const dot = key.lastIndexOf(".");
+  const ext = key.slice(dot + 1);
+  const resourceType = IMAGE_EXT.has(ext) ? "image" : VIDEO_EXT.has(ext) ? "video" : "raw";
+  const publicId = `${folder}/${resourceType === "raw" ? key : key.slice(0, dot)}`;
+  return { publicId, resourceType, format: resourceType === "raw" ? undefined : ext, assetFolder: `${folder}/${key.slice(0, key.lastIndexOf("/"))}` } as const;
+}
+
+/**
+ * Cloudinary (has a free tier). Files are "authenticated": reachable only through URLs the app signs,
+ * so nobody can list or guess another workspace's media. Browser uploads go through the app, like the local driver.
+ */
+class CloudinaryDriver implements StorageDriver {
+  private folder = env().CLOUDINARY_FOLDER;
+
+  constructor() {
+    const url = new URL(env().CLOUDINARY_URL!);
+    cloudinary.config({ cloud_name: url.hostname, api_key: decodeURIComponent(url.username), api_secret: decodeURIComponent(url.password), secure: true });
+  }
+
+  private ref(key: string) {
+    assertKey(key);
+    return cloudinaryRef(key, this.folder);
+  }
+
+  private signedUrl(key: string) {
+    const { publicId, resourceType, format } = this.ref(key);
+    return cloudinary.url(publicId, { resource_type: resourceType, type: "authenticated", sign_url: true, secure: true, format });
+  }
+
+  private async request(key: string, headers?: Record<string, string>) {
+    const res = await fetch(this.signedUrl(key), { headers });
+    if (!res.ok) throw new Error(`Cloudinary returned ${res.status} for ${key}`);
+    return res;
+  }
+
+  async put(key: string, body: Buffer | Uint8Array) {
+    const { publicId, resourceType, assetFolder } = this.ref(key);
+    const options: UploadApiOptions = { public_id: publicId, asset_folder: assetFolder, resource_type: resourceType, type: "authenticated", overwrite: true };
+    await new Promise<void>((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(options, (error) => (error ? reject(new Error(`Cloudinary upload failed: ${error.message}`)) : resolve()));
+      stream.end(Buffer.from(body));
+    });
+  }
+
+  async get(key: string, range?: { start: number; end?: number }): Promise<StoredObject> {
+    const res = await this.request(key, range ? { Range: `bytes=${range.start}-${range.end ?? ""}` } : undefined);
+    if (!res.body) throw new Error("Empty object body");
+    return {
+      body: res.body as ReadableStream<Uint8Array>,
+      size: Number(res.headers.get("content-length") ?? 0),
+      contentType: res.headers.get("content-type") ?? undefined,
+      contentRange: res.headers.get("content-range") ?? undefined,
+    };
+  }
+
+  async getBuffer(key: string) {
+    return Buffer.from(await (await this.request(key)).arrayBuffer());
+  }
+
+  async size(key: string) {
+    try {
+      const res = await this.request(key, { Range: "bytes=0-0" });
+      await res.body?.cancel();
+      const total = res.headers.get("content-range")?.split("/")[1];
+      return total ? Number(total) : Number(res.headers.get("content-length")) || null;
+    } catch {
+      return null;
+    }
+  }
+
+  async delete(key: string) {
+    const { publicId, resourceType } = this.ref(key);
+    await cloudinary.uploader.destroy(publicId, { resource_type: resourceType, type: "authenticated", invalidate: true });
+  }
+
+  uploadUrl(key: string, contentType: string) {
+    return appUploadUrl(key, contentType);
+  }
+
+  /** Signed Cloudinary URLs don't expire; they can't be guessed and stop working once the file is deleted. */
+  async publicUrl(key: string) {
+    return this.signedUrl(key);
+  }
+
+  async ensureReady() {
+    await cloudinary.api.ping();
+  }
+}
+
 const globalForStorage = globalThis as unknown as { __riavelonStorage?: StorageDriver };
 
 export function storage(): StorageDriver {
-  globalForStorage.__riavelonStorage ??= env().STORAGE_DRIVER === "s3" ? new S3Driver() : new LocalDriver();
+  const driver = env().STORAGE_DRIVER;
+  globalForStorage.__riavelonStorage ??= driver === "s3" ? new S3Driver() : driver === "cloudinary" ? new CloudinaryDriver() : new LocalDriver();
   return globalForStorage.__riavelonStorage;
 }
 

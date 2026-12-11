@@ -1,6 +1,6 @@
 import { MAX_UPLOAD_BYTES, storage, verifyStorageToken } from "@riavelon/core/storage";
 
-/** Direct-upload target for the local storage driver (S3 uses presigned URLs instead). */
+/** Upload target for the local and Cloudinary drivers (S3 uses presigned URLs instead). */
 export async function PUT(request: Request) {
   const key = await verifyStorageToken(new URL(request.url).searchParams.get("token") ?? "", "put");
   if (!key) return new Response("Invalid or expired upload token", { status: 403 });

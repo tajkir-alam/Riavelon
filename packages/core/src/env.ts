@@ -12,7 +12,7 @@ const EnvSchema = z.object({
     .default("")
     .transform((v) => v.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)),
   DATABASE_URL: z.string().min(1),
-  STORAGE_DRIVER: z.enum(["s3", "local"]).default("local"),
+  STORAGE_DRIVER: z.enum(["s3", "cloudinary", "local"]).default("local"),
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().default("us-east-1"),
   S3_BUCKET: z.string().default("riavelon-media"),
@@ -21,6 +21,10 @@ const EnvSchema = z.object({
   S3_FORCE_PATH_STYLE: bool.default(true),
   S3_PUBLIC_ENDPOINT: z.string().optional(),
   LOCAL_STORAGE_DIR: z.string().default("./storage"),
+  /** cloudinary://<api_key>:<api_secret>@<cloud_name>, from the Cloudinary dashboard. */
+  CLOUDINARY_URL: z.string().regex(/^cloudinary:\/\/[^:]+:[^@]+@[\w-]+$/, "CLOUDINARY_URL must look like cloudinary://key:secret@cloud_name").optional().or(z.literal("")),
+  /** Root folder in the Cloudinary media library. Use a different one per environment (riavelon-dev, riavelon). */
+  CLOUDINARY_FOLDER: z.string().regex(/^[\w-]+$/, "CLOUDINARY_FOLDER may only use letters, numbers, - and _").default("riavelon"),
   RIAVELON_PLATFORM_AI: bool.default(false),
   ANTHROPIC_API_KEY: z.string().optional(),
   SMTP_HOST: z.string().optional(),
@@ -31,6 +35,9 @@ const EnvSchema = z.object({
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(4),
   RENDER_BASE_URL: z.string().default("http://localhost:3000"),
   LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).default("info"),
+}).refine((e) => e.STORAGE_DRIVER !== "cloudinary" || Boolean(e.CLOUDINARY_URL), {
+  path: ["CLOUDINARY_URL"],
+  message: "STORAGE_DRIVER=cloudinary needs CLOUDINARY_URL",
 });
 
 export type Env = z.infer<typeof EnvSchema>;

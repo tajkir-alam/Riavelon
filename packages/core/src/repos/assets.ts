@@ -52,7 +52,7 @@ export async function storeAsset(workspaceId: string, body: Buffer | Uint8Array,
   const kind = kindFromMime(meta.mime);
   if (!kind) throw new Error(`Unsupported media type ${meta.mime}`);
   const id = newId("ast");
-  const key = storageKey(workspaceId, EXT_BY_MIME[meta.mime] ?? "bin", id);
+  const key = storageKey({ workspaceId, origin: meta.origin, kind, ext: EXT_BY_MIME[meta.mime] ?? "bin", userId: meta.uploadedBy, id });
   await storage().put(key, body, meta.mime);
   const [row] = await db
     .insert(schema.assets)
@@ -82,7 +82,7 @@ export async function reserveUpload(workspaceId: string, meta: NewAssetMeta & { 
   const kind = kindFromMime(meta.mime);
   if (!kind || !EXT_BY_MIME[meta.mime]) throw new Error("This file type isn't supported.");
   const id = newId("ast");
-  const key = storageKey(workspaceId, EXT_BY_MIME[meta.mime], id);
+  const key = storageKey({ workspaceId, origin: meta.origin, kind, ext: EXT_BY_MIME[meta.mime], userId: meta.uploadedBy, id });
   await db.insert(schema.assets).values({
     id,
     workspaceId,
