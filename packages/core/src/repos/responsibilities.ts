@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, lte } from "drizzle-orm";
+import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
 import { db, schema } from "../db";
 import type { AssignmentType, Responsibility } from "../db/schema";
 import type { ResponsibilitySchedule } from "../domain";
@@ -48,8 +48,22 @@ export async function deleteResponsibility(workspaceId: string, id: string) {
   await db.delete(schema.responsibilities).where(and(eq(schema.responsibilities.workspaceId, workspaceId), eq(schema.responsibilities.id, id)));
 }
 
-/** Creates the assignment for one run and moves the schedule forward. */
-export async function fireResponsibility(responsibility: Responsibility, manual = false) {
+/**
+ * Moves a due responsibility to its next run before any work is created, so a failure afterwards or a
+ * second scheduler tick can never fire the same slot twice. False when another tick already took it.
+ */
+export async function claimScheduledRun(responsibility: Responsibility) {
+  if (!responsibility.nextRunAt) return false;
+  const [claimed] = await db
+    .update(schema.responsibilities)
+    .set({ nextRunAt: await computeNext(responsibility.workspaceId, responsibility.schedule, new Date(Date.now() + 60_000)) })
+    .where(and(eq(schema.responsibilities.id, responsibility.id), eq(schema.responsibilities.nextRunAt, responsibility.nextRunAt)))
+    .returning({ id: schema.responsibilities.id });
+  return Boolean(claimed);
+}
+
+/** Creates the assignment for one run. The scheduler claims the slot first with `claimScheduledRun`. */
+export async function fireResponsibility(responsibility: Responsibility) {
   const { workspaceId } = responsibility;
   const today = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date());
   const assignment = await createAssignment(workspaceId, {
@@ -64,8 +78,7 @@ export async function fireResponsibility(responsibility: Responsibility, manual 
     .set({
       lastRunAt: new Date(),
       lastAssignmentId: assignment.id,
-      runCount: responsibility.runCount + 1,
-      ...(manual ? {} : { nextRunAt: await computeNext(workspaceId, responsibility.schedule, new Date(Date.now() + 60_000)) }),
+      runCount: sql`${schema.responsibilities.runCount} + 1`,
     })
     .where(eq(schema.responsibilities.id, responsibility.id));
   return assignment;

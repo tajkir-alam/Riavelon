@@ -45,7 +45,7 @@ to the owner. Consequences: background job execution is the core runtime, output
 | Options | pg-boss · BullMQ (+Redis) · Temporal · Inngest/Trigger.dev (SaaS) · cron in web process |
 |---|---|
 | **Decision** | **pg-boss** in a dedicated worker service |
-| Why | Durable retries with backoff, singleton keys (no double-publish), cron schedules, dead-letter, horizontal scaling — on the Postgres we already run. BullMQ needs Redis (another stateful service). Temporal is excellent but heavy for this scale. SaaS schedulers add vendor lock and a public callback surface. |
+| Why | Durable retries with backoff, database claims for exactly-once work, cron schedules, dead-letter, horizontal scaling — on the Postgres we already run. BullMQ needs Redis (another stateful service). Temporal is excellent but heavy for this scale. SaaS schedulers add vendor lock and a public callback surface. |
 
 ## 7. File storage
 | Decision | **S3-compatible object storage** via AWS SDK v3 (AWS S3, Cloudflare R2, Backblaze B2, Wasabi in prod; SeaweedFS in local dev) + a local-disk driver for single-node installs |

@@ -127,11 +127,16 @@ export async function deletePost(workspaceId: string, id: string) {
 }
 
 /** Moves a post into "publishing" unless someone else already did or it was pulled back for edits. */
+/** A post stays `publishing` this long before another job may take it over (a crashed worker); longer than the publish job's expiry. */
+const PUBLISH_LEASE_MS = 15 * 60_000;
+
+/** Only one job publishes a post at a time, so a duplicate job can never post to a channel twice. */
 export async function claimPostForPublishing(workspaceId: string, id: string) {
+  const stale = new Date(Date.now() - PUBLISH_LEASE_MS);
   const [row] = await db
     .update(schema.posts)
-    .set({ status: "publishing" })
-    .where(and(scoped(workspaceId, id), inArray(schema.posts.status, ["approved", "failed", "publishing"])))
+    .set({ status: "publishing", updatedAt: new Date() })
+    .where(and(scoped(workspaceId, id), or(inArray(schema.posts.status, ["approved", "failed"]), and(eq(schema.posts.status, "publishing"), lte(schema.posts.updatedAt, stale)))))
     .returning();
   return row ?? null;
 }

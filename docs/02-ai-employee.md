@@ -7,11 +7,11 @@ an assignment, a revision, an answered question, a responsibility firing, or a r
 | Job | Trigger | Output |
 |---|---|---|
 | `assignment.run` | assignment created / answer received / changes requested | deliverables + hand-in note, or a question |
-| `responsibility.tick` (cron, every minute) | due responsibilities | creates an assignment and enqueues `assignment.run` |
-| `post.publish-due` (cron, every minute) | approved posts with `scheduledAt <= now` | enqueues `post.publish` (singleton per post) |
+| `responsibility.tick` (cron, every minute) | due responsibilities | claims the slot (moves `nextRunAt` forward atomically), then creates an assignment and enqueues `assignment.run` |
+| `post.publish-due` (cron, every minute) | approved posts with `scheduledAt <= now` | enqueues `post.publish`; the job claims the post (`approved`/`failed` → `publishing`, or a `publishing` lease older than 15 min), so duplicates skip |
 | `post.publish` | above | publish results per channel |
 | `design.render` / `video.render` | save in editor, Riavelon created/updated media, before publishing | PNG / MP4 asset |
-| `report.daily` / `report.weekly` (cron) | end of shift / Friday | inbox report (+ email) |
+| `report.daily` / `report.weekly` (cron) | after the shift on weekdays, weekly on Fridays; each switchable in Settings → Employee | inbox report (+ email); at most one per workspace-local day, the job skips if one already reached the inbox |
 
 ## Agent loop (worker)
 - `claude-opus-5-5`, adaptive thinking, `output_config.effort: "high"`, streaming + `finalMessage()`, `max_tokens` 32000.

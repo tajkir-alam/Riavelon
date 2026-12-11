@@ -34,7 +34,7 @@
 | Web | Next.js 16 (App Router, React 19, server actions + route handlers as BFF), Tailwind v4, radix-ui, motion |
 | Auth | **Better Auth**: email/password, sessions, password reset, **organization plugin = workspaces**, invitations, roles, rate limiting, **admin plugin = super admins** |
 | Database | **PostgreSQL 16+** via Drizzle ORM (`postgres` driver), SQL migrations committed |
-| Queue / cron | **pg-boss** (Postgres-backed: retries, singleton keys, cron schedules) |
+| Queue / cron | **pg-boss** (Postgres-backed: retries, cron schedules). Queues use the `standard` policy, where a `singletonKey` alone does not dedupe, so every automatic job claims its work in the database first. |
 | Worker | Node 22+ service (`apps/worker`): agent runs, publishing, automations, media rendering |
 | Rendering | Playwright Chromium (render routes in web app, signed tokens) + `ffmpeg-static` |
 | Storage | `StorageDriver` interface: S3-compatible (`@aws-sdk/client-s3`; SeaweedFS locally), Cloudinary (authenticated assets, signed URLs) or local disk. Keys: `workspaces/<ws>/uploads/<userId>|renders|generated|stock/<kind>/<yyyy-mm>/<assetId>.<ext>` |
@@ -84,6 +84,6 @@ riavelon/
 ## Runtime flows
 - **Chat**: `POST /api/assistant/chat` → auth + workspace → budget check → agent loop streams NDJSON → tools execute against core repos → messages persisted append-only.
 - **Task**: create → enqueue `task.run` → worker runs headless agent → deliverables + hand-in → status `review` → owner approves / requests changes (→ memory + re-enqueue).
-- **Publishing**: cron job every minute enqueues due posts (`singletonKey` per post) → `post.publish` renders media if needed → adapters → results.
+- **Publishing**: cron job every minute enqueues due posts; the job claims the post atomically, so a duplicate job never posts twice → `post.publish` renders media if needed → adapters → results.
 - **Automations**: stored schedule → `nextRunAt`; cron tick enqueues due ones → headless agent run → hand-in to Review.
 - **Rendering**: `design.render` / `video.render` jobs → Playwright opens `/render/...?token=` → PNG / frames → ffmpeg → S3 → asset row.

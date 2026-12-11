@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import { db, schema, type DbOrTx } from "../db";
 import type { InboxItem } from "../db/schema";
 import { newId } from "../id";
@@ -8,6 +8,15 @@ export type InboxInput = Pick<InboxItem, "kind" | "title"> & Partial<Pick<InboxI
 export async function notify(workspaceId: string, input: InboxInput, tx: DbOrTx = db) {
   const [row] = await tx.insert(schema.inboxItems).values({ id: newId("inb"), workspaceId, body: "", ...input }).returning();
   return row;
+}
+
+/** True when a report already reached the inbox since `since`. */
+export async function hasReportSince(workspaceId: string, since: Date) {
+  const row = await db.query.inboxItems.findFirst({
+    where: and(eq(schema.inboxItems.workspaceId, workspaceId), eq(schema.inboxItems.kind, "report"), gte(schema.inboxItems.createdAt, since)),
+    columns: { id: true },
+  });
+  return Boolean(row);
 }
 
 export function listInbox(workspaceId: string, limit = 100) {

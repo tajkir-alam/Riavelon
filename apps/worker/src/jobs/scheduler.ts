@@ -3,7 +3,7 @@ import { db, schema } from "@riavelon/core/db";
 import { logger } from "@riavelon/core/logger";
 import { enqueue, JOBS } from "@riavelon/core/queue";
 import { duePosts } from "@riavelon/core/repos/posts";
-import { dueResponsibilities, fireResponsibility } from "@riavelon/core/repos/responsibilities";
+import { claimScheduledRun, dueResponsibilities, fireResponsibility } from "@riavelon/core/repos/responsibilities";
 import { zonedParts } from "@riavelon/core/schedule";
 import { getEmployee, getSetting, setSetting } from "@riavelon/core/settings";
 
@@ -21,7 +21,7 @@ async function enqueueDuePosts(now: Date) {
 async function fireDueResponsibilities(now: Date) {
   for (const responsibility of await dueResponsibilities(now)) {
     try {
-      await fireResponsibility(responsibility);
+      if (await claimScheduledRun(responsibility)) await fireResponsibility(responsibility);
     } catch (err) {
       logger.error({ err, responsibilityId: responsibility.id }, "responsibility failed to fire");
     }

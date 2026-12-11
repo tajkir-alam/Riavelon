@@ -61,7 +61,7 @@ export const runResponsibilityNow = action(
   async ({ id }, { workspace, user }) => {
     const row = await getResponsibility(workspace.id, id);
     if (!row) throw new UserFacingError("This responsibility no longer exists.");
-    const assignment = await fireResponsibility(row, true);
+    const assignment = await fireResponsibility(row);
     await logActivity({ workspaceId: workspace.id, actor: "user", userId: user.id, verb: "ran", subjectType: "responsibility", subjectId: id, summary: `Ran “${row.name}” now` });
     done();
     return { id: assignment.id, number: assignment.number };
