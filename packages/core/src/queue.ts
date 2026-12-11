@@ -52,6 +52,7 @@ export function getBoss(): Promise<PgBoss> {
     const worker = globalForBoss.__riavelonBossRole === "worker";
     const boss = new PgBoss({
       connectionString: env().DATABASE_URL,
+      ssl: process.env.DATABASE_SSL === "require" ? { rejectUnauthorized: false } : undefined,
       schema: "pgboss",
       max: worker ? 8 : 3,
       supervise: worker,

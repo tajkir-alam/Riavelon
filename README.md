@@ -87,7 +87,9 @@ Read `docs/` for the full analysis, architecture decisions, the AI employee desi
 
 ## Deploy
 
-`docker-compose.prod.yml` runs the full stack (PostgreSQL, SeaweedFS, web, worker) on one server:
+**Free hosted setup** (web on Vercel, worker on an Oracle Cloud Always Free VM or your own computer, Supabase Postgres, Cloudflare R2, Gmail SMTP): step by step in [docs/06-deployment.md](docs/06-deployment.md).
+
+**Self-hosted on one server:** `docker-compose.prod.yml` runs the full stack (PostgreSQL, SeaweedFS, web, worker) on one server:
 
 1. Create `.env.production` with at least `APP_URL`, `AUTH_SECRET`, `POSTGRES_PASSWORD`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and SMTP settings for real emails.
 2. `docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build`

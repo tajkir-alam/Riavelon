@@ -1,0 +1,16 @@
+# Worker only, for when the web app runs elsewhere (Vercel) with hosted Postgres and S3-compatible storage.
+# See docs/06-deployment.md. Start or update: docker compose -f docker-compose.worker.yml up -d --build
+name: riavelon-worker
+
+services:
+  worker:
+    build: { context: ., dockerfile: apps/worker/Dockerfile }
+    restart: unless-stopped
+    init: true
+    ipc: host
+    env_file: .env.worker
+    environment:
+      NODE_ENV: production
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
