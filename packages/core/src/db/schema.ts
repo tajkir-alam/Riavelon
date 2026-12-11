@@ -32,7 +32,7 @@ const updatedAt = () =>
     .defaultNow()
     .$onUpdate(() => new Date());
 
-/* ───────────── Auth (Better Auth core + organization plugin) ───────────── */
+/* ───────────── Auth (Better Auth core + organization and admin plugins) ───────────── */
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -40,6 +40,11 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  /** Platform role: "user" or "superadmin". Workspace roles live on member. */
+  role: text("role").notNull().default("user"),
+  banned: boolean("banned").notNull().default(false),
+  banReason: text("ban_reason"),
+  banExpires: ts("ban_expires"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -58,6 +63,8 @@ export const session = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     activeOrganizationId: text("active_organization_id"),
+    /** Set when a super admin is signed in as this user. */
+    impersonatedBy: text("impersonated_by"),
   },
   (t) => [index("session_user_idx").on(t.userId)],
 );

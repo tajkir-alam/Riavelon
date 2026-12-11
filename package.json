@@ -16,6 +16,7 @@
     "db:migrate": "pnpm --filter @riavelon/core db:migrate",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
-    "setup:browsers": "pnpm --filter @riavelon/worker exec playwright install chromium"
+    "setup:browsers": "pnpm --filter @riavelon/worker exec playwright install chromium",
+    "admin:grant": "pnpm --filter @riavelon/core admin:grant"
   }
 }

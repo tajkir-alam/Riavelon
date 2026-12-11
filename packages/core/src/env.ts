@@ -6,6 +6,11 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   APP_URL: z.url().default("http://localhost:3000"),
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
+  /** Comma-separated emails that become super admins when they sign up. */
+  RIAVELON_SUPER_ADMINS: z
+    .string()
+    .default("")
+    .transform((v) => v.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)),
   DATABASE_URL: z.string().min(1),
   STORAGE_DRIVER: z.enum(["s3", "local"]).default("local"),
   S3_ENDPOINT: z.string().optional(),

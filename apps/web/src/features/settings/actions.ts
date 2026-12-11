@@ -8,7 +8,7 @@ import { verifyAnthropicKey } from "@riavelon/core/ai";
 import { searchStock, StockError } from "@riavelon/core/integrations/pexels";
 import { rescheduleAll } from "@riavelon/core/repos/responsibilities";
 import { getEmployee, getTools, setSetting } from "@riavelon/core/settings";
-import { action, UserFacingError } from "@/server/action";
+import { action, authError, UserFacingError } from "@/server/action";
 import { auth } from "@/server/auth";
 import { EmployeeSchema } from "./schema";
 
@@ -82,11 +82,6 @@ async function checkOpenAi(key: string) {
   if (!res) throw new UserFacingError("Could not reach OpenAI.");
   if (res.status === 401 || res.status === 403) throw new UserFacingError("OpenAI rejected the key.");
   if (!res.ok) throw new UserFacingError(`OpenAI returned an error (${res.status}).`);
-}
-
-function authError(error: unknown, fallback: string): never {
-  const message = error && typeof error === "object" && "body" in error ? (error as { body?: { message?: string } }).body?.message : undefined;
-  throw new UserFacingError(message || (error instanceof Error && error.message) || fallback);
 }
 
 const Role = z.enum(["admin", "member"]);

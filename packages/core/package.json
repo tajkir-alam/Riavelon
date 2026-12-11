@@ -35,7 +35,8 @@
     "db:migrate": "tsx --env-file=../../.env src/db/migrate-cli.ts",
     "typecheck": "tsc --noEmit",
     "lint": "echo core: typecheck covers lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "admin:grant": "tsx --env-file=../../.env src/db/grant-admin-cli.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
