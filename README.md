@@ -23,6 +23,7 @@ There is no chat. Riavelon takes instructions through briefs, answers, reviews a
 External accounts, all optional except the first:
 
 - **Anthropic API key** (required for Riavelon to work): [console.anthropic.com](https://console.anthropic.com). Each workspace adds its own key in Settings → Tools, or the operator provides one for everyone with `RIAVELON_PLATFORM_AI=on` and `ANTHROPIC_API_KEY`.
+- **Cloudinary account** (free tier) if you'd rather not run S3 storage: set `STORAGE_DRIVER=cloudinary` and `CLOUDINARY_URL`.
 - **Pexels API key** (free) for stock photos and footage.
 - **OpenAI API key** for AI-generated images.
 - Credentials for the social channels you want to publish to (Settings → Channels explains each one).
@@ -63,7 +64,7 @@ packages/core Shared domain: database schema and repositories, AI employee, queu
 
 - **PostgreSQL** (Drizzle ORM) holds everything, including the job queue (pg-boss), so there is one stateful service to run and back up.
 - **Better Auth** handles accounts; organizations are workspaces, with owner / admin / member roles and email invitations. Its admin plugin adds the platform-wide super admin role.
-- **S3-compatible storage** holds media (SeaweedFS in development; AWS S3, Cloudflare R2, Backblaze B2 or the bundled SeaweedFS in production). A local-disk driver exists for single-server installs.
+- **Media storage** is pluggable with `STORAGE_DRIVER`: `s3` (SeaweedFS in development; AWS S3, Cloudflare R2, Backblaze B2 or the bundled SeaweedFS in production), `cloudinary` (free tier, good for trying it out) or `local` disk for single-server installs. Every driver uses the same layout: `workspaces/<workspaceId>/uploads/<userId>/<images|videos|audio>/<yyyy-mm>/<assetId>.<ext>` for people's uploads, and `workspaces/<workspaceId>/<renders|generated|stock>/...` for Riavelon's own files.
 - **Riavelon's work sessions** run in the worker as a Claude (Opus 5.5) tool-use loop: it reads the handbook, the brief and the history, uses tools to create posts, designs, videos and documents, and finishes by handing in or asking a question. Every session's transcript and cost is stored.
 - **Rendering**: the worker opens the same canvas code the editors use in headless Chromium (Playwright), captures designs as images and videos frame by frame, and encodes MP4 with ffmpeg.
 
@@ -78,6 +79,7 @@ Read `docs/` for the full analysis, architecture decisions, the AI employee desi
 | `pnpm typecheck` / `pnpm lint` / `pnpm test` | Checks |
 | `pnpm db:generate` | Create a migration after changing `packages/core/src/db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations (the worker also applies them on start) |
+| `pnpm storage:check` | Upload, read and delete a test file with the configured storage driver |
 | `pnpm admin:grant <email>` | Make an existing account a super admin (`--revoke` to undo) |
 | `pnpm infra:up` / `pnpm infra:down` | Development database and storage |
 

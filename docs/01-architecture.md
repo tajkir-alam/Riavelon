@@ -37,7 +37,7 @@
 | Queue / cron | **pg-boss** (Postgres-backed: retries, singleton keys, cron schedules) |
 | Worker | Node 22+ service (`apps/worker`): agent runs, publishing, automations, media rendering |
 | Rendering | Playwright Chromium (render routes in web app, signed tokens) + `ffmpeg-static` |
-| Storage | S3-compatible (`@aws-sdk/client-s3`; MinIO locally) or local disk driver for single-node installs |
+| Storage | `StorageDriver` interface: S3-compatible (`@aws-sdk/client-s3`; SeaweedFS locally), Cloudinary (authenticated assets, signed URLs) or local disk. Keys: `workspaces/<ws>/uploads/<userId>|renders|generated|stock/<kind>/<yyyy-mm>/<assetId>.<ext>` |
 | AI | `@anthropic-ai/sdk`, `claude-opus-5-5`, streaming manual tool loop, per-workspace key + budget, optional platform key |
 | Email | SMTP via nodemailer (console transport in development) |
 | Logs | pino (JSON in prod, pretty in dev) |
