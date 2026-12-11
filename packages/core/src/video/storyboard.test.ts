@@ -20,6 +20,13 @@ const input: StoryboardInput = {
 const visual = (p: VideoProject, name: string) => p.tracks.find((t): t is VisualTrack => t.kind === "visual" && t.name === name)!;
 
 describe("buildStoryboard", () => {
+  it("shows still images (designed graphics) without the slow zoom", () => {
+    const p = buildStoryboard({ ...input, scenes: [{ media: { assetId: "ast_g", kind: "image", still: true }, duration: 3 }, { media: { assetId: "ast_b", kind: "image" }, duration: 3 }] }, kit);
+    const [still, photo] = visual(p, "Scenes").clips as { kenBurns?: boolean }[];
+    expect(still.kenBurns).toBe(false);
+    expect(photo.kenBurns).toBe(true);
+  });
+
   it("lays scenes back to back with a brand outro", () => {
     const p = buildStoryboard(input, kit);
     const scenes = visual(p, "Scenes").clips;

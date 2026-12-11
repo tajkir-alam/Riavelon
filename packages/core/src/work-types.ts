@@ -98,7 +98,7 @@ export const WORK_TYPES: WorkType[] = [
   {
     id: "video",
     label: "Video / reel",
-    tagline: "Short branded edits from your footage or stock",
+    tagline: "Short branded reels from your photos, footage or designed graphics",
     titlePlaceholder: "Reel: behind the scenes at the bakery",
     instructionsPlaceholder: "Story, pacing, what the viewer should feel or do…",
     usesPlatforms: true,
@@ -120,6 +120,7 @@ export const WORK_TYPES: WorkType[] = [
         { value: "my_assets", label: "Only my uploads / references" },
         { value: "stock", label: "Stock footage" },
         { value: "mixed", label: "Mine first, stock to fill gaps" },
+        { value: "graphics", label: "Designed graphics (no photos needed)" },
       ] },
       { key: "onScreenText", label: "On-screen text", kind: "textarea", placeholder: "Key lines the video must show" },
       { key: "style", label: "Style", kind: "select", defaultValue: "bold", options: [

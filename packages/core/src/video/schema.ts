@@ -74,7 +74,7 @@ const track = z.discriminatedUnion("kind", [
 ]);
 
 export const StoryboardSceneSchema = z.object({
-  media: z.object({ assetId: id, kind: z.enum(["image", "video"]), trimStart: z.number().min(0).max(3600).optional() }).optional(),
+  media: z.object({ assetId: id, kind: z.enum(["image", "video"]), trimStart: z.number().min(0).max(3600).optional(), still: z.boolean().optional() }).optional(),
   background: color.optional(),
   headline: z.string().max(140).optional(),
   subtext: z.string().max(240).optional(),

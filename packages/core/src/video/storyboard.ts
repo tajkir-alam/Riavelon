@@ -16,7 +16,8 @@ import {
 } from "./types";
 
 export type StoryboardScene = {
-  media?: { assetId: string; kind: "image" | "video"; trimStart?: number };
+  /** `still` shows an image whole and without the slow zoom (designed graphics). */
+  media?: { assetId: string; kind: "image" | "video"; trimStart?: number; still?: boolean };
   /** Hex colour for scenes without media; defaults to the brand primary. */
   background?: string;
   headline?: string;
@@ -240,7 +241,7 @@ export function buildStoryboard(input: StoryboardInput, kit: BrandKit): VideoPro
         trimStart: Math.max(0, scene.media.trimStart ?? 0),
         fit: "cover",
         volume: scene.media.kind === "video" && !input.musicAssetId ? 0.8 : 0,
-        kenBurns: look.kenBurns && scene.media.kind === "image",
+        kenBurns: look.kenBurns && scene.media.kind === "image" && !scene.media.still,
         transitionIn,
         transitionOut: "fade",
       });

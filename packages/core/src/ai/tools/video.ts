@@ -2,12 +2,13 @@ import { z } from "zod";
 import { getAssets } from "../../repos/assets";
 import { addDeliverables } from "../../repos/assignments";
 import { createVideo, getVideo, queueVideoRender, updateVideo } from "../../repos/videos";
-import { buildStoryboard, INTRO_SECONDS, MAX_VIDEO_SECONDS, OUTRO_SECONDS, projectDuration, STORYBOARD_STYLES, STYLE_LABELS, StoryboardInputSchema, type StoryboardInput } from "../../video";
+import { DESIGN_PRESETS } from "../../design";
+import { buildStoryboard, INTRO_SECONDS, MAX_VIDEO_SECONDS, OUTRO_SECONDS, projectDuration, STORYBOARD_STYLES, STYLE_LABELS, StoryboardInputSchema, VIDEO_ASPECTS, type StoryboardInput } from "../../video";
 import { defineTool, requireAssignment, ToolError, type AgentContext } from "../tool";
 
 const styles = STORYBOARD_STYLES.map((s) => `${s} (${STYLE_LABELS[s].description})`).join("; ");
 
-const storyboardDescription = `A video is described as a storyboard: an ordered list of scenes. Each scene shows an image or video clip from the asset library (or a solid colour), with an optional headline, subtext and a small caption for sound-off viewing, for a duration in seconds. A brand intro card (${INTRO_SECONDS} s) is optional; a brand outro card with the logo (${OUTRO_SECONDS} s) is added unless outro is false. Both count toward the length the owner asked for. Styles: ${styles}. Keep headlines short (2–6 words) and scenes 1.5–4 s for social; the first 2 seconds must hook. Music must be an audio asset from the library.`;
+const storyboardDescription = `A video is described as a storyboard: an ordered list of scenes. Each scene shows an image or video clip from the asset library (or a solid colour); all styles except minimal add a slow zoom to images so stills feel alive. Good scene images are the owner's own photos (view them first) and graphics you designed with create_design (use the image asset it returns), so a video needs no footage at all. Designed graphics are shown whole, without zoom or overlay text (they carry their own), and must be made in the video's shape. Each scene has an optional headline, subtext and a small caption for sound-off viewing, for a duration in seconds. A brand intro card (${INTRO_SECONDS} s) is optional; a brand outro card with the logo (${OUTRO_SECONDS} s) is added unless outro is false. Both count toward the length the owner asked for. Styles: ${styles}. Keep headlines short (2–6 words) and scenes 1.5–4 s for social; the first 2 seconds must hook. Music must be an audio asset from the library.`;
 
 async function validate(ctx: AgentContext, input: StoryboardInput) {
   const ids = [...new Set([...input.scenes.flatMap((s) => (s.media ? [s.media.assetId] : [])), ...(input.musicAssetId ? [input.musicAssetId] : [])])];
@@ -18,6 +19,18 @@ async function validate(ctx: AgentContext, input: StoryboardInput) {
     if (!asset) throw new ToolError(`Scene ${i + 1}: unknown assetId ${scene.media.assetId}.`);
     if (asset.kind !== scene.media.kind) throw new ToolError(`Scene ${i + 1}: asset ${asset.id} is a ${asset.kind}, not a ${scene.media.kind}.`);
     if (asset.kind === "video" && asset.duration && (scene.media.trimStart ?? 0) >= asset.duration) throw new ToolError(`Scene ${i + 1}: trimStart is past the end of the clip (${asset.duration.toFixed(1)} s).`);
+    if (asset.origin === "render" && asset.kind === "image") {
+      const frame = VIDEO_ASPECTS.find((a) => a.id === input.aspect)!;
+      const ratio = frame.width / frame.height;
+      if (asset.width && asset.height && Math.abs(asset.width / asset.height - ratio) > 0.03) {
+        const fits = DESIGN_PRESETS.filter((p) => Math.abs(p.width / p.height - ratio) < 0.03).map((p) => p.id);
+        throw new ToolError(`Scene ${i + 1}: graphic ${asset.id} is ${asset.width}×${asset.height}, which would be cropped in a ${input.aspect} video. Make it at size ${fits.join(" or ")} (update_design size) and use the new render.`);
+      }
+      scene.media.still = true;
+      delete scene.headline;
+      delete scene.subtext;
+      delete scene.caption;
+    }
   });
   if (input.musicAssetId && assets.get(input.musicAssetId)?.kind !== "audio") throw new ToolError("musicAssetId must be an audio asset.");
 }

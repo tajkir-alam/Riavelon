@@ -42,4 +42,5 @@ Docs: 00-discovery · 01-architecture · 02-ai-employee · 03-design-system · 0
 - 2026-12-11: responsive pass (24 pages × 5 viewports, 0 overflow). Super admin console (`/admin`, Better Auth admin plugin, impersonation, suspend, migration 0001), password show/hide toggle, forgot-password link moved under the field.
 - 2026-12-11: Cloudinary storage driver (STORAGE_DRIVER=cloudinary, authenticated assets, signed URLs) and a structured key layout for every driver; `pnpm storage:check`.
 - 2026-12-11: per-type upload limits from env (MAX_*_UPLOAD_MB); fixed browser uploads to S3 failing with BadDigest (AWS SDK default checksums on presigned URLs).
+- 2026-12-11: AI reels from the owner's photos or Riavelon's own designed graphics (verified with Gemini end to end); AI designs no longer show template sample copy (e.g. a made-up promo code) in slots left empty.
 - 2026-12-11: Gemini as an optional second AI provider (provider interface, `@google/genai`, active-AI switch in Settings → Tools, `GEMINI_API_KEY` / `GEMINI_MODEL`, `pnpm ai:check`). Live run with a real Gemini key still pending.

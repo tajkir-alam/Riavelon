@@ -28,7 +28,7 @@ Morning-briefing layout: greeting + Riavelon status (on shift, working on N, wai
   - *Social posts*: topic/goal, number of posts, platforms, include visuals (design/stock/AI image/none), publish window.
   - *Campaign*: objective, offer, dates, channels, deliverable count.
   - *Graphic / poster*: purpose, format(s), headline/copy, must-include, references (assets).
-  - *Video / reel*: goal, length, aspect, footage (assets/stock), music, on-screen text.
+  - *Video / reel*: goal, length, aspect, footage (my photos and clips, stock, or designed graphics), music, on-screen text. Riavelon builds the reel from the owner's reference photos (viewed first, slow zoom) and/or graphics it designs in the video's shape (shown whole, no zoom or overlay text), so no footage or video model is needed.
   - *Content plan*: period, cadence, pillars to cover.
   - *Repurpose*: source text/URL → formats wanted.
   - *Research*: question → report.
