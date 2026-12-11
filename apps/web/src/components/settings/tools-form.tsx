@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CheckCircle2, ExternalLink, KeyRound, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, Button, Field, Input, Progress } from "@/components/ui";
+import { Badge, Button, Field, Input, PasswordInput, Progress } from "@/components/ui";
 import { Switch } from "@/components/ui/switch";
 import { saveToolKey, saveToolPreferences, testToolKey } from "@/features/settings/actions";
 import type { KeyStatus, ToolsView } from "@/features/settings/queries";
@@ -73,7 +73,7 @@ function KeyEditor({ field, status, placeholder, canEdit, fallback }: { field: K
       <div className="flex gap-2">
         <div className="relative flex-1">
           <KeyRound className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle" />
-          <Input type="password" autoComplete="off" spellCheck={false} value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} className="pl-9 font-mono" disabled={!canEdit} />
+          <PasswordInput autoComplete="off" spellCheck={false} value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} className="pl-9 font-mono" disabled={!canEdit} />
         </div>
         <Button type="submit" variant="primary" loading={busy === "save"} disabled={!canEdit || value.trim().length < 8}>Verify & save</Button>
         {status.set && <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>}

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AlertTriangle, LogOut, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button, Field, Input } from "@/components/ui";
+import { Button, Field, Input, PasswordInput } from "@/components/ui";
 import { Dialog, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { deleteWorkspace } from "@/features/settings/actions";
 import { authClient } from "@/lib/auth-client";
@@ -95,13 +95,13 @@ export function PasswordForm() {
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Current password">
-            <Input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+            <PasswordInput autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
           </Field>
           <Field label="New password" hint="At least 8 characters.">
-            <Input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} minLength={8} maxLength={128} />
+            <PasswordInput autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} minLength={8} maxLength={128} />
           </Field>
           <Field label="Confirm new password" error={mismatch ? "Doesn't match" : undefined}>
-            <Input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <PasswordInput autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           </Field>
         </div>
       </SettingsSection>

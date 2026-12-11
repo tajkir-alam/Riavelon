@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Field, Input } from "@/components/ui";
+import { Button, Field, Input, PasswordInput } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 import { FormError, FormNotice } from "./auth-card";
 
@@ -50,7 +50,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <Field label="New password">
-        <Input name="password" type="password" autoComplete="new-password" required />
+        <PasswordInput name="password" autoComplete="new-password" required />
       </Field>
       <FormError message={error} />
       <Button type="submit" variant="primary" size="lg" loading={pending} disabled={!token} className="w-full">Set new password</Button>

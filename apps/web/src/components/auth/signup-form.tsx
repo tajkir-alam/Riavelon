@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { Button, Field, Input } from "@/components/ui";
+import { Button, Field, Input, PasswordInput } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 import { FormError } from "./auth-card";
 
@@ -43,7 +43,7 @@ export function SignupForm({ next, email: presetEmail }: { next?: string; email?
         <Input name="email" type="email" placeholder="you@company.com" autoComplete="email" defaultValue={presetEmail} required />
       </Field>
       <Field label="Password" hint="At least 8 characters.">
-        <Input name="password" type="password" placeholder="••••••••" autoComplete="new-password" required />
+        <PasswordInput name="password" placeholder="••••••••" autoComplete="new-password" required />
       </Field>
       <FormError message={error} />
       <Button type="submit" variant="primary" size="lg" loading={pending} className="mt-2 w-full">
