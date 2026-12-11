@@ -40,7 +40,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "echo core: typecheck covers lint",
     "test": "vitest run",
-    "admin:grant": "tsx --env-file=../../.env src/db/grant-admin-cli.ts"
+    "admin:grant": "tsx --env-file=../../.env src/db/grant-admin-cli.ts",
+    "storage:cors": "tsx --env-file=../../.env src/storage-cors-cli.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",

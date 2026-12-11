@@ -81,13 +81,14 @@ Read `docs/` for the full analysis, architecture decisions, the AI employee desi
 | `pnpm db:generate` | Create a migration after changing `packages/core/src/db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations (the worker also applies them on start) |
 | `pnpm storage:check` | Upload, read and delete a test file with the configured storage driver |
+| `pnpm storage:cors [origin…]` | Let browsers upload straight to the S3 bucket from `APP_URL` (or the given origins) |
 | `pnpm ai:check gemini` / `claude` | One tool call with an image and a reply, using the key in `.env`; nothing is saved |
 | `pnpm admin:grant <email>` | Make an existing account a super admin (`--revoke` to undo) |
 | `pnpm infra:up` / `pnpm infra:down` | Development database and storage |
 
 ## Deploy
 
-**Free hosted setup** (web on Vercel, worker on an Oracle Cloud Always Free VM or your own computer, Supabase Postgres, Cloudflare R2, Gmail SMTP): step by step in [docs/06-deployment.md](docs/06-deployment.md).
+**Free hosted setup, no payment card** (web on Vercel, worker in Docker on your own computer, Supabase Postgres, Backblaze B2, Gmail SMTP): step by step in [docs/06-deployment.md](docs/06-deployment.md).
 
 **Self-hosted on one server:** `docker-compose.prod.yml` runs the full stack (PostgreSQL, SeaweedFS, web, worker) on one server:
 

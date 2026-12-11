@@ -8,6 +8,7 @@ import {
   GetObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
+  PutBucketCorsCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -137,6 +138,15 @@ class S3Driver implements StorageDriver {
   async publicUrl(key: string, expiresInSeconds = 3600) {
     assertKey(key);
     return getSignedUrl(this.publicClient, new GetObjectCommand({ Bucket: this.bucket, Key: key }), { expiresIn: expiresInSeconds });
+  }
+
+  async allowOrigins(origins: string[]) {
+    await this.client.send(
+      new PutBucketCorsCommand({
+        Bucket: this.bucket,
+        CORSConfiguration: { CORSRules: [{ AllowedOrigins: origins, AllowedMethods: ["GET", "PUT", "HEAD"], AllowedHeaders: ["*"], ExposeHeaders: ["ETag"], MaxAgeSeconds: 3600 }] },
+      }),
+    );
   }
 
   async ensureReady() {
@@ -319,6 +329,13 @@ class CloudinaryDriver implements StorageDriver {
 }
 
 const globalForStorage = globalThis as unknown as { __riavelonStorage?: StorageDriver };
+
+/** Lets browsers on these origins upload to and read from the bucket directly (S3 driver only). */
+export async function allowBrowserOrigins(origins: string[]) {
+  const driver = storage();
+  if (!(driver instanceof S3Driver)) throw new Error("Only the s3 storage driver uploads from the browser directly; nothing to configure.");
+  await driver.allowOrigins(origins);
+}
 
 export function storage(): StorageDriver {
   const driver = env().STORAGE_DRIVER;
