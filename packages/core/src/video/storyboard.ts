@@ -152,8 +152,8 @@ const LOOKS: Record<StoryboardStyle, Look> = {
   },
 };
 
-const INTRO_SECONDS = 2.2;
-const OUTRO_SECONDS = 3;
+export const INTRO_SECONDS = 2.2;
+export const OUTRO_SECONDS = 3;
 const clampDuration = (d: number) => Math.min(30, Math.max(1, Number.isFinite(d) ? d : 4));
 const round = (n: number) => Math.round(n * 1000) / 1000;
 

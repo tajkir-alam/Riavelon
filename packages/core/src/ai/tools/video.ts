@@ -2,12 +2,12 @@ import { z } from "zod";
 import { getAssets } from "../../repos/assets";
 import { addDeliverables } from "../../repos/assignments";
 import { createVideo, getVideo, queueVideoRender, updateVideo } from "../../repos/videos";
-import { buildStoryboard, MAX_VIDEO_SECONDS, projectDuration, STORYBOARD_STYLES, STYLE_LABELS, StoryboardInputSchema, type StoryboardInput } from "../../video";
+import { buildStoryboard, INTRO_SECONDS, MAX_VIDEO_SECONDS, OUTRO_SECONDS, projectDuration, STORYBOARD_STYLES, STYLE_LABELS, StoryboardInputSchema, type StoryboardInput } from "../../video";
 import { defineTool, requireAssignment, ToolError, type AgentContext } from "../tool";
 
 const styles = STORYBOARD_STYLES.map((s) => `${s} (${STYLE_LABELS[s].description})`).join("; ");
 
-const storyboardDescription = `A video is described as a storyboard: an ordered list of scenes. Each scene shows an image or video clip from the asset library (or a solid colour), with an optional headline, subtext and a small caption for sound-off viewing, for a duration in seconds. A brand intro card is optional; a brand outro card with the logo is added unless outro is false. Styles: ${styles}. Keep headlines short (2–6 words) and scenes 1.5–4 s for social; the first 2 seconds must hook. Music must be an audio asset from the library.`;
+const storyboardDescription = `A video is described as a storyboard: an ordered list of scenes. Each scene shows an image or video clip from the asset library (or a solid colour), with an optional headline, subtext and a small caption for sound-off viewing, for a duration in seconds. A brand intro card (${INTRO_SECONDS} s) is optional; a brand outro card with the logo (${OUTRO_SECONDS} s) is added unless outro is false. Both count toward the length the owner asked for. Styles: ${styles}. Keep headlines short (2–6 words) and scenes 1.5–4 s for social; the first 2 seconds must hook. Music must be an audio asset from the library.`;
 
 async function validate(ctx: AgentContext, input: StoryboardInput) {
   const ids = [...new Set([...input.scenes.flatMap((s) => (s.media ? [s.media.assetId] : [])), ...(input.musicAssetId ? [input.musicAssetId] : [])])];
