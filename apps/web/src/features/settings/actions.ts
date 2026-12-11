@@ -4,10 +4,11 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { logActivity } from "@riavelon/core/activity";
-import { verifyAnthropicKey } from "@riavelon/core/ai";
+import { verifyAnthropicKey, verifyGeminiKey } from "@riavelon/core/ai";
+import { availableProviders, PROVIDER_LABELS } from "@riavelon/core/ai/keys";
 import { searchStock, StockError } from "@riavelon/core/integrations/pexels";
 import { rescheduleAll } from "@riavelon/core/repos/responsibilities";
-import { getEmployee, getTools, setSetting } from "@riavelon/core/settings";
+import { AI_PROVIDERS, getEmployee, getTools, setSetting, type AiProviderId, type ToolSettings } from "@riavelon/core/settings";
 import { action, authError, UserFacingError } from "@/server/action";
 import { auth } from "@/server/auth";
 import { EmployeeSchema } from "./schema";
@@ -29,18 +30,40 @@ export const saveEmployee = action(
   MANAGERS,
 );
 
-const KeyField = z.enum(["anthropicKey", "pexelsKey", "openaiKey"]);
+const KeyField = z.enum(["anthropicKey", "geminiKey", "pexelsKey", "openaiKey"]);
+type KeyField = z.infer<typeof KeyField>;
+
+const AI_KEY_FIELDS: Partial<Record<KeyField, AiProviderId>> = { anthropicKey: "anthropic", geminiKey: "gemini" };
 
 export const saveToolKey = action(
   z.object({ field: KeyField, value: z.string().trim().min(8, "That key looks too short").max(400).nullable() }),
   async ({ field, value }, { workspace }) => {
-    if (value && field === "anthropicKey") {
-      const check = await verifyAnthropicKey(value);
-      if (!check.ok) throw new UserFacingError(check.error);
-    }
-    if (value && field === "pexelsKey") await checkPexels(value);
-    if (value && field === "openaiKey") await checkOpenAi(value);
-    await setSetting(workspace.id, "tools", { [field]: value });
+    if (value) await checkKey(field, value);
+    const tools = await getTools(workspace.id);
+    await setSetting(workspace.id, "tools", { [field]: value, ...activeAfterKeyChange(tools, field, value) });
+    revalidatePath("/", "layout");
+    return null;
+  },
+  MANAGERS,
+);
+
+/** The first AI key a workspace adds becomes the active AI; removing the active one hands over to the other if it is set. */
+function activeAfterKeyChange(tools: ToolSettings, field: KeyField, value: string | null): { aiProvider?: AiProviderId | null } {
+  const provider = AI_KEY_FIELDS[field];
+  if (!provider) return {};
+  const other = AI_PROVIDERS.find((p) => p !== provider)!;
+  const otherKey = other === "anthropic" ? tools.anthropicKey : tools.geminiKey;
+  if (value) return otherKey ? {} : { aiProvider: provider };
+  if ((tools.aiProvider ?? "anthropic") !== provider) return {};
+  return { aiProvider: availableProviders({ ...tools, [field]: undefined }).includes(other) ? other : null };
+}
+
+export const setActiveAi = action(
+  z.object({ provider: z.enum(AI_PROVIDERS) }),
+  async ({ provider }, { workspace }) => {
+    const tools = await getTools(workspace.id);
+    if (!availableProviders(tools).includes(provider)) throw new UserFacingError(`Add a ${PROVIDER_LABELS[provider]} key first.`);
+    await setSetting(workspace.id, "tools", { aiProvider: provider });
     revalidatePath("/", "layout");
     return null;
   },
@@ -61,13 +84,16 @@ export const testToolKey = action(z.object({ field: KeyField }), async ({ field 
   const tools = await getTools(workspace.id);
   const key = tools[field];
   if (!key) throw new UserFacingError("No key saved yet.");
-  if (field === "anthropicKey") {
-    const check = await verifyAnthropicKey(key);
-    if (!check.ok) throw new UserFacingError(check.error);
-  } else if (field === "pexelsKey") await checkPexels(key);
-  else await checkOpenAi(key);
+  await checkKey(field, key);
   return null;
 });
+
+async function checkKey(field: KeyField, key: string) {
+  if (field === "pexelsKey") return checkPexels(key);
+  if (field === "openaiKey") return checkOpenAi(key);
+  const check = field === "anthropicKey" ? await verifyAnthropicKey(key) : await verifyGeminiKey(key);
+  if (!check.ok) throw new UserFacingError(check.error);
+}
 
 async function checkPexels(key: string) {
   try {

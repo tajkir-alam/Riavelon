@@ -21,7 +21,7 @@ const PURPOSE_LABELS: Record<string, string> = {
   image_generation: "AI images",
   stock_import: "Stock media",
 };
-const PROVIDER_LABELS: Record<string, string> = { anthropic: "Claude", openai: "OpenAI images", pexels: "Pexels" };
+const PROVIDER_LABELS: Record<string, string> = { anthropic: "Claude", gemini: "Gemini", openai: "OpenAI images", pexels: "Pexels" };
 
 const percent = (v: number | null) => (v === null ? "—" : `${Math.round(v * 100)}%`);
 const usd = (v: number) => (v > 0 && v < 0.01 ? "<$0.01" : formatUsd(v));

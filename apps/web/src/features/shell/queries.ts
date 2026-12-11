@@ -1,7 +1,7 @@
 import "server-only";
 import { and, count, eq, inArray, isNull } from "@riavelon/core/db/orm";
 import { db, schema } from "@riavelon/core/db";
-import { env } from "@riavelon/core/env";
+import { resolveAiKey } from "@riavelon/core/ai/keys";
 import { getTools } from "@riavelon/core/settings";
 
 export async function getShellCounts(workspaceId: string) {
@@ -21,10 +21,7 @@ export async function getShellCounts(workspaceId: string) {
 }
 
 export async function getToolsStatus(workspaceId: string): Promise<"ready" | "missing"> {
-  const tools = await getTools(workspaceId);
-  if (tools.anthropicKey) return "ready";
-  const e = env();
-  return e.RIAVELON_PLATFORM_AI && e.ANTHROPIC_API_KEY ? "ready" : "missing";
+  return resolveAiKey(await getTools(workspaceId)) ? "ready" : "missing";
 }
 
 export async function listUserWorkspaces(userId: string) {

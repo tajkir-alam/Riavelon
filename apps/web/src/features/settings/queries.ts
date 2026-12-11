@@ -2,17 +2,20 @@ import "server-only";
 import { and, asc, desc, eq, gt } from "@riavelon/core/db/orm";
 import { db, schema } from "@riavelon/core/db";
 import { maskSecret } from "@riavelon/core/crypto";
+import { availableProviders, CLAUDE_MODEL, platformKeys, resolveAiKey } from "@riavelon/core/ai/keys";
 import { env } from "@riavelon/core/env";
 import { monthSpend } from "@riavelon/core/repos/usage";
-import { getTools } from "@riavelon/core/settings";
+import { getTools, type AiProviderId } from "@riavelon/core/settings";
 
 export type KeyStatus = { set: boolean; masked: string | null };
 
 export type ToolsView = {
   anthropic: KeyStatus;
+  gemini: KeyStatus;
   pexels: KeyStatus;
   openai: KeyStatus;
-  platformAi: boolean;
+  ai: { active: AiProviderId | null; source: "workspace" | "platform" | null; available: AiProviderId[]; models: Record<AiProviderId, string> };
+  platformAi: Record<AiProviderId, boolean>;
   monthlyBudgetUsd: number;
   webResearch: boolean;
   imageGeneration: boolean;
@@ -23,12 +26,15 @@ const status = (value?: string): KeyStatus => ({ set: Boolean(value), masked: va
 
 export async function getToolsView(workspaceId: string): Promise<ToolsView> {
   const [tools, spent] = await Promise.all([getTools(workspaceId), monthSpend(workspaceId)]);
-  const e = env();
+  const shared = platformKeys();
+  const active = resolveAiKey(tools);
   return {
     anthropic: status(tools.anthropicKey),
+    gemini: status(tools.geminiKey),
     pexels: status(tools.pexelsKey),
     openai: status(tools.openaiKey),
-    platformAi: Boolean(e.RIAVELON_PLATFORM_AI && e.ANTHROPIC_API_KEY),
+    ai: { active: active?.provider ?? null, source: active?.source ?? null, available: availableProviders(tools), models: { anthropic: CLAUDE_MODEL, gemini: env().GEMINI_MODEL } },
+    platformAi: { anthropic: Boolean(shared.anthropic), gemini: Boolean(shared.gemini) },
     monthlyBudgetUsd: tools.monthlyBudgetUsd,
     webResearch: tools.webResearch,
     imageGeneration: tools.imageGeneration,

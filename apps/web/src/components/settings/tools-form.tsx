@@ -2,16 +2,69 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CheckCircle2, ExternalLink, KeyRound, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Circle, ExternalLink, KeyRound, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, Button, Field, Input, PasswordInput, Progress } from "@/components/ui";
 import { Switch } from "@/components/ui/switch";
-import { saveToolKey, saveToolPreferences, testToolKey } from "@/features/settings/actions";
+import { saveToolKey, saveToolPreferences, setActiveAi, testToolKey } from "@/features/settings/actions";
 import type { KeyStatus, ToolsView } from "@/features/settings/queries";
-import { formatUsd } from "@/lib/utils";
+import { cn, formatUsd } from "@/lib/utils";
 import { ReadOnlyNotice, SettingsSection } from "./settings-section";
 
-type KeyField = "anthropicKey" | "pexelsKey" | "openaiKey";
+type KeyField = "anthropicKey" | "geminiKey" | "pexelsKey" | "openaiKey";
+type AiProvider = ToolsView["ai"]["available"][number];
+
+const AI_OPTIONS: { id: AiProvider; name: string; note: string }[] = [
+  { id: "anthropic", name: "Claude", note: "Main" },
+  { id: "gemini", name: "Gemini", note: "Optional" },
+];
+
+function ActiveAiPicker({ view, canEdit }: { view: ToolsView; canEdit: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<AiProvider | null>(null);
+
+  const choose = async (provider: AiProvider) => {
+    setBusy(provider);
+    const result = await setActiveAi({ provider });
+    setBusy(null);
+    if (!result.ok) return toast.error(result.error);
+    toast.success(`${AI_OPTIONS.find((o) => o.id === provider)!.name} is now doing the work.`);
+    router.refresh();
+  };
+
+  return (
+    <div role="radiogroup" aria-label="Active AI" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {AI_OPTIONS.map((option) => {
+        const active = view.ai.active === option.id;
+        const available = view.ai.available.includes(option.id);
+        return (
+          <button
+            key={option.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            disabled={!canEdit || !available || active || busy !== null}
+            onClick={() => choose(option.id)}
+            className={cn(
+              "flex min-w-0 items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors",
+              active ? "border-accent/50 bg-accent/[0.08]" : "border-border hover:border-border-strong disabled:hover:border-border",
+              !available && "opacity-60",
+            )}
+          >
+            {active ? <CheckCircle2 className="size-4 shrink-0 text-accent" /> : <Circle className="size-4 shrink-0 text-fg-subtle" />}
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2 text-sm font-medium">
+                {option.name} <span className="text-xs font-normal text-fg-subtle">{option.note}</span>
+              </span>
+              <span className="block truncate font-mono text-[11px] text-fg-muted">{view.ai.models[option.id]}</span>
+            </span>
+            {busy === option.id ? <Badge>Switching…</Badge> : active ? <Badge tone="accent">Active</Badge> : !available ? <Badge>No key</Badge> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function KeyEditor({ field, status, placeholder, canEdit, fallback }: { field: KeyField; status: KeyStatus; placeholder: string; canEdit: boolean; fallback?: string }) {
   const router = useRouter();
@@ -116,20 +169,36 @@ export function ToolsForm({ view, canEdit, employeeName }: { view: ToolsView; ca
       {!canEdit && <ReadOnlyNotice>Only owners and admins can change tools and keys.</ReadOnlyNotice>}
 
       <SettingsSection
-        title="Claude (required)"
-        description={
-          <>
-            {employeeName} thinks, writes and plans with Claude Opus 5.5. Create a key in the <Help href="https://platform.claude.com/settings/keys">Claude Console</Help>.
-          </>
-        }
+        title="AI"
+        description={`${employeeName} thinks, writes and plans with the active AI. Claude is the main one. Add a Gemini key too if you want to try it, then switch any time; only one works at a time.`}
       >
-        <KeyEditor
-          field="anthropicKey"
-          status={view.anthropic}
-          placeholder="sk-ant-…"
-          canEdit={canEdit}
-          fallback={view.platformAi && !view.anthropic.set ? "The platform's shared key is in use. Add your own to bill usage to your account." : undefined}
-        />
+        <div className="flex flex-col gap-5">
+          <ActiveAiPicker view={view} canEdit={canEdit} />
+          <div className="flex flex-col gap-2">
+            <p className="text-[13px] font-medium">
+              Claude key <span className="font-normal text-fg-muted">· from the <Help href="https://platform.claude.com/settings/keys">Claude Console</Help></span>
+            </p>
+            <KeyEditor
+              field="anthropicKey"
+              status={view.anthropic}
+              placeholder="sk-ant-…"
+              canEdit={canEdit}
+              fallback={view.platformAi.anthropic && !view.anthropic.set ? "The platform's shared Claude key is available. Add your own to bill usage to your account." : undefined}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="text-[13px] font-medium">
+              Gemini key <span className="font-normal text-fg-muted">· optional, from <Help href="https://aistudio.google.com/apikey">Google AI Studio</Help></span>
+            </p>
+            <KeyEditor
+              field="geminiKey"
+              status={view.gemini}
+              placeholder="AIza…"
+              canEdit={canEdit}
+              fallback={view.platformAi.gemini && !view.gemini.set ? "The platform's shared Gemini key is available." : undefined}
+            />
+          </div>
+        </div>
       </SettingsSection>
 
       <SettingsSection title="Monthly budget" description={`${employeeName} pauses work and tells you when this month's AI and tool spend reaches the budget. Set 0 for no limit.`}>
@@ -187,7 +256,7 @@ export function ToolsForm({ view, canEdit, employeeName }: { view: ToolsView; ca
         </div>
       </SettingsSection>
 
-      <SettingsSection title="Web research" description={`Lets ${employeeName} search the web for trends, competitors and fact checks (about $0.01 per search).`}>
+      <SettingsSection title="Web research" description={`Lets ${employeeName} search the web for trends, competitors and fact checks.`}>
         <label className="flex items-center justify-between gap-4 rounded-xl border border-border px-4 py-3">
           <span className="text-sm font-medium">Allow web search</span>
           <Switch checked={prefs.webResearch} onCheckedChange={(c) => toggle("webResearch", c)} disabled={!canEdit} />
