@@ -70,6 +70,16 @@ export const setActiveAi = action(
   MANAGERS,
 );
 
+export const saveReportPrefs = action(
+  z.object({ daily: z.boolean(), weekly: z.boolean() }),
+  async (prefs, { workspace }) => {
+    await setSetting(workspace.id, "reports", prefs);
+    revalidatePath("/settings/employee");
+    return null;
+  },
+  MANAGERS,
+);
+
 export const saveToolPreferences = action(
   z.object({ monthlyBudgetUsd: z.number().min(0).max(100_000), webResearch: z.boolean(), imageGeneration: z.boolean() }),
   async (prefs, { workspace }) => {

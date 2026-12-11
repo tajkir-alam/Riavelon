@@ -44,3 +44,4 @@ Docs: 00-discovery · 01-architecture · 02-ai-employee · 03-design-system · 0
 - 2026-12-11: per-type upload limits from env (MAX_*_UPLOAD_MB); fixed browser uploads to S3 failing with BadDigest (AWS SDK default checksums on presigned URLs).
 - 2026-12-11: AI reels from the owner's photos or Riavelon's own designed graphics (verified with Gemini end to end); AI designs no longer show template sample copy (e.g. a made-up promo code) in slots left empty.
 - 2026-12-11: Gemini as an optional second AI provider (provider interface, `@google/genai`, active-AI switch in Settings → Tools, `GEMINI_API_KEY` / `GEMINI_MODEL`, `pnpm ai:check`). Live run with a real Gemini key still pending.
+- 2026-12-11: fixed reports being sent every minute after the shift ended (the scheduler never recorded the last report date); one report per working day, with on/off switches in Settings → Employee.

@@ -5,7 +5,7 @@ import { enqueue, JOBS } from "@riavelon/core/queue";
 import { duePosts } from "@riavelon/core/repos/posts";
 import { dueResponsibilities, fireResponsibility } from "@riavelon/core/repos/responsibilities";
 import { zonedParts } from "@riavelon/core/schedule";
-import { getEmployee, getSetting } from "@riavelon/core/settings";
+import { getEmployee, getSetting, setSetting } from "@riavelon/core/settings";
 
 export async function schedulerTick(): Promise<void> {
   const now = new Date();
@@ -40,12 +40,13 @@ async function enqueueDueReports(now: Date) {
     if (local.hour * 60 + local.minute < (endH || 0) * 60 + (endM || 0)) continue;
     if (local.weekday === 0 || local.weekday === 6) continue;
 
+    // One report per day: the weekly one on Fridays (it covers today too), the daily one otherwise.
     const state = await getSetting(id, "reports");
-    if (state.lastDaily !== today) {
-      await enqueue(JOBS.reportGenerate, { workspaceId: id, period: "daily" }, { singletonKey: `report:daily:${id}:${today}` });
-    }
-    if (local.weekday === 5 && state.lastWeekly !== today) {
-      await enqueue(JOBS.reportGenerate, { workspaceId: id, period: "weekly" }, { singletonKey: `report:weekly:${id}:${today}` });
-    }
+    const weekly = local.weekday === 5 && state.weekly !== false;
+    const period = weekly ? "weekly" : state.daily !== false ? "daily" : null;
+    if (!period || state.lastDaily === today || state.lastWeekly === today) continue;
+
+    await setSetting(id, "reports", period === "weekly" ? { lastWeekly: today } : { lastDaily: today });
+    await enqueue(JOBS.reportGenerate, { workspaceId: id, period }, { singletonKey: `report:${period}:${id}:${today}` });
   }
 }

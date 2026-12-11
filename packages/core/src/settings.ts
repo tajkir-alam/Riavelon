@@ -18,7 +18,8 @@ export type ToolSettings = {
   imageGeneration: boolean;
 };
 
-export type ReportState = { lastDaily?: string; lastWeekly?: string };
+/** `daily` / `weekly` switch the reports off when false; `last*` is the workspace-local date of the last one queued. */
+export type ReportState = { daily?: boolean; weekly?: boolean; lastDaily?: string; lastWeekly?: string };
 
 export type StarterAssignment = { title: string; type: "posts" | "campaign" | "graphic" | "video" | "content_plan" | "repurpose" | "research"; why: string; instructions: string };
 export type OnboardingState = { starters: StarterAssignment[] };

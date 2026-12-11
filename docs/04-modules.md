@@ -63,7 +63,7 @@ Brand identity, voice, visuals (colors, fonts, logo), audience & goals, content 
 Range 7/30/90 days: shipped (posts published, designs, videos), approval rate first-time, avg revision rounds, on-time rate, estimated hours saved, AI + tool cost vs salary benchmark, output per day chart, work mix, recent hand-ins.
 
 ## Settings (`/settings`)
-- Employee: name, hue, role title, trust level, working hours, timezone, salary benchmark.
+- Employee: name, hue, role title, trust level, working hours, timezone, salary benchmark; end-of-day and weekly report switches (one report per working day at most: the weekly one on Fridays).
 - Tools: active AI switch (Claude or Gemini, only providers with a key), Claude key and optional Gemini key (status, test), monthly budget, Pexels key, image generator key.
 - Channels: connect per platform with guided credential forms, test, disconnect.
 - Team: members, roles, invite by email (Better Auth organizations).

@@ -7,6 +7,7 @@ import { Button, Field, Input } from "@/components/ui";
 import { saveEmployee } from "@/features/settings/actions";
 import { formatUsd } from "@/lib/utils";
 import { HuePicker, ShiftFields, TrustPicker } from "./employee-fields";
+import { ReportsSection } from "./reports-section";
 import { ReadOnlyNotice, SettingsSection } from "./settings-section";
 
 function NumberInput({ value, onChange, min, max, suffix }: { value: number; onChange: (n: number) => void; min: number; max: number; suffix?: string }) {
@@ -18,7 +19,7 @@ function NumberInput({ value, onChange, min, max, suffix }: { value: number; onC
   );
 }
 
-export function EmployeeForm({ initial, canEdit }: { initial: EmployeeProfile; canEdit: boolean }) {
+export function EmployeeForm({ initial, reports, canEdit }: { initial: EmployeeProfile; reports: { daily: boolean; weekly: boolean }; canEdit: boolean }) {
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -62,6 +63,8 @@ export function EmployeeForm({ initial, canEdit }: { initial: EmployeeProfile; c
         <SettingsSection title="Working hours" description="Recurring responsibilities, posting times and the end-of-day report follow this shift.">
           <ShiftFields value={value} onChange={set} />
         </SettingsSection>
+
+        <ReportsSection initial={reports} employeeName={saved.name} canEdit={canEdit} />
 
         <SettingsSection title="Cost benchmark" description="Used on the Performance page to compare AI cost with what a human hire would cost for the same output.">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
