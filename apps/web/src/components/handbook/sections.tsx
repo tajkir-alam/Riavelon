@@ -11,7 +11,7 @@ type Props = { value: HandbookDraft; onChange: (patch: Partial<HandbookDraft>) =
 
 export function BusinessFields({ value, onChange }: Props) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label="Business name">
         <Input value={value.businessName} onChange={(e) => onChange({ businessName: e.target.value })} placeholder="Bloom Coffee Co." maxLength={120} />
       </Field>
@@ -106,7 +106,7 @@ export function GoalsFields({ value, onChange }: Props) {
       <Field label="Platforms you post on">
         <PlatformPicker value={value.platforms} onChange={(platforms) => onChange({ platforms })} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-[auto_1fr_14rem]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)_14rem]">
         <Field label="Posts per week">
           <Stepper value={value.postsPerWeek} onChange={(postsPerWeek) => onChange({ postsPerWeek })} />
         </Field>
@@ -124,7 +124,7 @@ export function GoalsFields({ value, onChange }: Props) {
 
 export function RulesFields({ value, onChange }: Props) {
   return (
-    <div className="grid gap-5 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
       <Field label="Always" hint="Things Riavelon should always do.">
         <ListEditor value={value.doRules} onChange={(doRules) => onChange({ doRules })} placeholder="Mention free delivery over $40" tone="success" max={30} />
       </Field>

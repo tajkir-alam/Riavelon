@@ -105,7 +105,7 @@ function AssetPreview({ asset, onClose, onChange, onDelete }: { asset: AssetDTO 
       {asset && (
         <DialogContent size="xl" onOpenAutoFocus={() => setName(asset.name)}>
           <DialogHeader title={asset.name} description={`${ORIGIN_LABEL[asset.origin]} · added ${format(new Date(asset.createdAt), "PP")}`} />
-          <div className="grid gap-6 md:grid-cols-[1fr_280px]">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_280px]">
             <div className="overflow-hidden rounded-2xl bg-checker ring-1 ring-white/10">
               {asset.kind === "image" && <img src={asset.url} alt={asset.name} className="max-h-[60dvh] w-full object-contain" />}
               {asset.kind === "video" && <video src={asset.url} controls className="max-h-[60dvh] w-full" />}

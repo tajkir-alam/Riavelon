@@ -78,7 +78,7 @@ export function LookEditor({
 
   return (
     <div className="flex flex-col gap-7">
-      <div className="grid gap-5 md:grid-cols-[13rem_1fr]">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-[13rem_minmax(0,1fr)]">
         <div>
           <Label>Logo</Label>
           <div className="mt-2 flex flex-col gap-2">
@@ -107,7 +107,7 @@ export function LookEditor({
         </div>
         <div>
           <Label>Brand colours</Label>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {COLOR_ROLES.map((role) => (
               <ColorInput key={role.key} label={role.label} hint={role.hint} value={colors[role.key]} onChange={(v) => onChange({ colors: { ...colors, [role.key]: v } })} />
             ))}
@@ -136,7 +136,7 @@ export function LookEditor({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Heading font">
           <Select value={fonts.heading} onValueChange={(heading) => onChange({ fonts: { ...fonts, heading } })} options={fontOptions} />
         </Field>
@@ -161,7 +161,7 @@ export function BrandKitPreview({ colors, fonts, logoAssetId, businessName, tagl
             <img src={`/api/assets/${logoAssetId}`} alt="" className="size-10 rounded-lg object-contain" />
           ) : (
             <span className="grid size-10 place-items-center rounded-lg text-lg font-bold" style={{ background: colors.primary, color: colors.light, fontFamily: `'${fonts.heading}'` }}>
-              {(businessName.trim()[0] ?? "N").toUpperCase()}
+              {(businessName.trim()[0] ?? "R").toUpperCase()}
             </span>
           )}
           <span className="text-sm font-semibold" style={{ color: colors.light, fontFamily: `'${fonts.heading}'` }}>{businessName || "Your business"}</span>

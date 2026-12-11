@@ -55,7 +55,7 @@ function RichText({ text, color, limit, moreLabel = "more", prefix, className }:
 
 function Avatar({ account, size = 36, square, ring }: { account: PreviewAccount; size?: number; square?: boolean; ring?: boolean }) {
   const hue = account.hue ?? 262;
-  const initial = account.name.trim().charAt(0).toUpperCase() || "N";
+  const initial = account.name.trim().charAt(0).toUpperCase() || "R";
   const inner = (
     <span
       className={cn("grid shrink-0 place-items-center font-semibold text-white", square ? "rounded-[22%]" : "rounded-full")}

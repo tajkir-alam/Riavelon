@@ -55,7 +55,7 @@ export function VoicePreview({ voice, businessName, hue }: { voice: BrandVoice; 
 export function VoiceEditor({ value, onChange, businessName, hue }: { value: BrandVoice; onChange: (v: BrandVoice) => void; businessName: string; hue?: number }) {
   const set = (patch: Partial<BrandVoice>) => onChange({ ...value, ...patch });
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_minmax(0,22rem)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="flex flex-col gap-5">
         {DIALS.map((d) => (
           <div key={d.key}>

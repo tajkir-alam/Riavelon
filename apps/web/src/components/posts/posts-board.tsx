@@ -92,7 +92,7 @@ export function PostsBoard({ posts, initialTab = "all" }: { posts: PostDTO[]; in
           action={<Button variant="primary" asChild><Link href="/posts/new"><Plus />New post</Link></Button>}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {visible.map((post) => <PostCard key={post.id} post={post} />)}
         </div>
       )}

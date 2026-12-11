@@ -69,7 +69,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
       />
       <QueueKeys prevHref={href(index - 1)} nextHref={href(index + 1)} />
 
-      <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         <nav className="flex flex-col gap-1.5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto" aria-label="Review queue">
           {queue.map((a, i) => {
             const Icon = WORK_ICONS[a.type];

@@ -76,7 +76,7 @@ export function ResponsibilitiesBoard({ items, presets, timezone, employeeName, 
               </Button>
             )}
           </div>
-          <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {items.map((item) => (
               <ResponsibilityCard
                 key={item.id}

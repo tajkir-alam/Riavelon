@@ -47,7 +47,7 @@ export function ProfileForm({ name: initialName, email, image: initialImage }: {
             <span className="grid size-16 place-items-center rounded-2xl bg-aurora text-lg font-semibold text-white">{initials || "?"}</span>
           )}
           <div className="grid flex-1 gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Name">
                 <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
               </Field>
@@ -93,7 +93,7 @@ export function PasswordForm() {
         description="Changing it signs you out everywhere else."
         footer={<Button type="submit" variant="primary" size="sm" loading={saving} disabled={!current || !next || !confirm}>Change password</Button>}
       >
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Current password">
             <Input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
           </Field>

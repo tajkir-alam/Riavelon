@@ -66,7 +66,7 @@ export function HandbookView({
   };
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex min-w-0 flex-col gap-6">
         <section id="notes" className="glow-border relative scroll-mt-24 overflow-hidden rounded-[var(--radius-xl)] bg-white/[0.025] p-6">
           <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-primary/20 blur-3xl" />
@@ -106,7 +106,7 @@ export function HandbookView({
                 <p className="text-2xl font-semibold tracking-tight">{h.businessName}</p>
                 {h.tagline && <p className="mt-1 text-[15px] text-fg-muted">{h.tagline}</p>}
               </div>
-              <dl className="grid gap-5 sm:grid-cols-3">
+              <dl className="grid grid-cols-1 gap-5 sm:grid-cols-3">
                 <Entry label="Industry">{h.industry}</Entry>
                 <Entry label="Location">{h.location}</Entry>
                 <Entry label="Website">{h.website && <a href={h.website.startsWith("http") ? h.website : `https://${h.website}`} target="_blank" rel="noreferrer" className="text-accent hover:underline">{h.website.replace(/^https?:\/\//, "")}</a>}</Entry>
@@ -145,7 +145,7 @@ export function HandbookView({
           description="How the brand sounds in every caption."
           fields={["voice"]}
           view={
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className="flex flex-col gap-4">
                 {DIALS.map((d) => (
                   <div key={d.key}>
@@ -174,7 +174,7 @@ export function HandbookView({
           description="Used in every graphic, poster and video."
           fields={["colors", "fonts", "logoAssetId"]}
           view={
-            <div className="grid gap-6 md:grid-cols-[1fr_1.2fr]">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
               <div className="flex flex-col gap-5">
                 <div>
                   <span className="label-mono">Colours</span>
@@ -208,7 +208,7 @@ export function HandbookView({
           description="What success looks like and where we show up."
           fields={["goals", "contentPillars", "platforms", "postsPerWeek", "hashtags", "language"]}
           view={
-            <dl className="grid gap-5 sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Entry label="Goals">{h.goals.length ? <Chips items={h.goals} /> : null}</Entry>
               <Entry label="Content pillars">{h.contentPillars.length ? <Chips items={h.contentPillars} /> : null}</Entry>
               <Entry label="Platforms">
@@ -238,7 +238,7 @@ export function HandbookView({
           description="Hard rules Riavelon follows on every piece of work."
           fields={["doRules", "dontRules"]}
           view={
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {([["Always", h.doRules, "bg-success"], ["Never", h.dontRules, "bg-danger"]] as const).map(([label, rules, dot]) => (
                 <Entry key={label} label={label} empty="No rules yet">
                   {rules.length ? (

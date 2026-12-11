@@ -10,7 +10,7 @@ const PERKS = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+    <main className="grid grid-cols-1 min-h-dvh lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <section className="relative hidden flex-col justify-between overflow-hidden border-r border-border p-12 lg:flex">
         <div className="flex items-center gap-3">
           <RiavelonOrb size={30} />

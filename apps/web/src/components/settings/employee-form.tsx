@@ -43,7 +43,7 @@ export function EmployeeForm({ initial, canEdit }: { initial: EmployeeProfile; c
       <fieldset disabled={!canEdit} className="flex flex-col gap-6">
         <SettingsSection title="Identity" description="How your employee appears across the workspace.">
           <div className="flex flex-col gap-6">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Name">
                 <Input value={value.name} onChange={(e) => set({ name: e.target.value })} maxLength={40} />
               </Field>
@@ -64,7 +64,7 @@ export function EmployeeForm({ initial, canEdit }: { initial: EmployeeProfile; c
         </SettingsSection>
 
         <SettingsSection title="Cost benchmark" description="Used on the Performance page to compare AI cost with what a human hire would cost for the same output.">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Monthly salary of a comparable hire" hint={hourly ? `≈ ${formatUsd(hourly)} per working hour` : undefined}>
               <NumberInput value={value.monthlySalary} onChange={(monthlySalary) => set({ monthlySalary })} min={0} max={1_000_000} suffix="USD" />
             </Field>

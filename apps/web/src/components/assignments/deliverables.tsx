@@ -26,7 +26,7 @@ export function Deliverables({ set }: { set: DeliverableSet }) {
     <div className="flex flex-col gap-6">
       {set.posts.length > 0 && (
         <Group icon={<PenSquare />} title="Posts" count={set.posts.length}>
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {set.postCards.map((post) => (
               <PostReviewCard key={post.id} post={post} />
             ))}
@@ -50,7 +50,7 @@ export function Deliverables({ set }: { set: DeliverableSet }) {
       )}
       {set.videos.length > 0 && (
         <Group icon={<Clapperboard />} title="Videos" count={set.videos.length}>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {set.videos.map((video) => (
               <div key={video.id} className="glass overflow-hidden rounded-2xl">
                 <VideoPreview video={video} assets={set.assets} />

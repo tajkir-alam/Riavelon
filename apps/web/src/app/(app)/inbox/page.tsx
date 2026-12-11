@@ -81,7 +81,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       {!visible.length ? (
         <EmptyState icon={<Inbox />} title={filter === "all" ? "Inbox zero" : "Nothing here"} description={`${employee.name} writes here when a question comes up, work is ready, or at the end of each working day.`} />
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
           <ul className="glass flex flex-col overflow-hidden rounded-[var(--radius-lg)] lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto">
             {visible.map((item) => {
               const k = KIND[item.kind];

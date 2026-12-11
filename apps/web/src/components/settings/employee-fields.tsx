@@ -16,7 +16,7 @@ export const TRUST_LEVELS: { id: TrustLevel; label: string; icon: typeof Eye; su
 
 export function TrustPicker({ value, onChange }: { value: TrustLevel; onChange: (v: TrustLevel) => void }) {
   return (
-    <div className="grid gap-3 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
       {TRUST_LEVELS.map((t) => {
         const active = t.id === value;
         return (
@@ -71,7 +71,7 @@ export function HuePicker({ value, onChange, name }: { value: number; onChange: 
 
 export function ShiftFields({ value, onChange }: { value: Pick<EmployeeProfile, "timezone" | "workStart" | "workEnd">; onChange: (patch: Partial<EmployeeProfile>) => void }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-[1fr_9rem_9rem]">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_9rem_9rem]">
       <Field label="Timezone" hint="Schedules, reports and posting times use this.">
         <TimezoneSelect value={value.timezone} onChange={(timezone) => onChange({ timezone })} />
       </Field>

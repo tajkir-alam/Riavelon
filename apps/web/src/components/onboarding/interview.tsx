@@ -105,7 +105,7 @@ export function Interview({
 
   return (
     <main className="relative min-h-dvh">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[15rem_1fr] lg:py-14">
+      <div className="mx-auto grid grid-cols-1 w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:py-14">
         <aside className="lg:sticky lg:top-14 lg:self-start">
           <div className="flex items-center gap-3 lg:flex-col lg:items-start">
             <RiavelonOrb size={52} hue={employee.hue} state={reading || saving ? "thinking" : "working"} />
@@ -165,7 +165,7 @@ export function Interview({
                     {step === 1 && <AudienceFields value={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} />}
                     {step === 2 && <VoiceEditor value={draft.voice} onChange={(voice) => setDraft((d) => ({ ...d, voice }))} businessName={draft.businessName} hue={employee.hue} />}
                     {step === 3 && (
-                      <div className="grid gap-7 xl:grid-cols-[1fr_20rem]">
+                      <div className="grid grid-cols-1 gap-7 xl:grid-cols-[minmax(0,1fr)_20rem]">
                         <LookEditor colors={draft.colors} fonts={draft.fonts} logoAssetId={draft.logoAssetId} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} />
                         <div className="xl:sticky xl:top-6 xl:self-start">
                           <span className="label-mono">Live preview</span>

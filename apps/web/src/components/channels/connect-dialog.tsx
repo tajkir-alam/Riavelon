@@ -78,7 +78,7 @@ export function ConnectDialog({ adapter, replace, open, onOpenChange, onConnecte
           title={replace ? `Reconnect ${replace.name}` : `Connect ${info.label}`}
           description={info.description}
         />
-        <form onSubmit={submit} className="grid gap-6 md:grid-cols-[minmax(0,1fr)_220px]">
+        <form onSubmit={submit} className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_220px]">
           <div className="space-y-4">
             {!info.platform && (
               <Field label="Posts for" hint={adapter === "manual" ? "Posts for this platform land in your Inbox, ready to copy." : "Posts for this platform are sent to your endpoint."}>

@@ -112,7 +112,7 @@ export default async function AssignmentPage({ params }: Props) {
         </div>
       )}
 
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section className="min-w-0">
           <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold">
             <Layers className="size-4 text-fg-muted" />

@@ -87,7 +87,7 @@ export function MeetRiavelon({ employee, businessName, firstName, notes, reading
         </div>
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[1.1fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <section className="glass-strong rounded-3xl p-6">
           <div className="mb-4 flex items-center gap-2">
             <BookOpenText className="size-4 text-primary" />

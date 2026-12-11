@@ -7,7 +7,7 @@ import { WORK_TYPE_ICONS } from "./work-type-icon";
 
 export function PresetGallery({ presets, onPick, disabled }: { presets: ResponsibilityPreset[]; onPick: (preset: ResponsibilityPreset) => void; disabled?: boolean }) {
   return (
-    <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
       {presets.map((preset) => {
         const Icon = WORK_TYPE_ICONS[preset.type];
         return (

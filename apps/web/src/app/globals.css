@@ -82,6 +82,7 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-wrap: anywhere;
   }
   ::selection {
     background: rgb(139 124 255 / 0.35);

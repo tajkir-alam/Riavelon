@@ -7,7 +7,7 @@ import { Field, Input } from "@/components/ui";
 export function RiavelonStep({ value, onChange }: { value: EmployeeProfile; onChange: (patch: Partial<EmployeeProfile>) => void }) {
   return (
     <div className="flex flex-col gap-7">
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Field label="Name" hint="What your team will call me.">
           <Input value={value.name} onChange={(e) => onChange({ name: e.target.value })} maxLength={40} />
         </Field>
