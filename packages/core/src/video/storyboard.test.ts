@@ -41,6 +41,12 @@ describe("buildStoryboard", () => {
     expect(projectDuration(p)).toBeCloseTo(15.7);
   });
 
+  it("resolves brand colour tokens in scene backgrounds", () => {
+    const p = buildStoryboard({ aspect: "1:1", style: "minimal", outro: false, scenes: [{ background: "$secondary", headline: "Hi", duration: 2 }] }, kit);
+    const scene = visual(p, "Scenes").clips[0];
+    expect(scene.type === "color" && scene.color).toBe(DEFAULT_COLORS.secondary);
+  });
+
   it("drops the outro when disabled and the music follows the full length", () => {
     const p = buildStoryboard({ ...input, outro: false }, kit);
     expect(projectDuration(p)).toBe(10.5);

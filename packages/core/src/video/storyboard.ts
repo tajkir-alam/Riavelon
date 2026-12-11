@@ -1,3 +1,4 @@
+import { resolveColor } from "../design/tokens";
 import type { BrandKit } from "../domain";
 import { newId } from "../id";
 import {
@@ -244,7 +245,7 @@ export function buildStoryboard(input: StoryboardInput, kit: BrandKit): VideoPro
         transitionOut: "fade",
       });
     } else {
-      const bg = scene.background ?? colors.primary;
+      const bg = sceneBackground(scene, colors);
       scenes.push({ id: newId("clip"), type: "color", start: round(start), duration, color: bg, color2: shade(bg, -0.35), transitionIn, transitionOut: "fade" });
     }
 
@@ -255,7 +256,7 @@ export function buildStoryboard(input: StoryboardInput, kit: BrandKit): VideoPro
       overlays.push({ id: newId("clip"), type: "color", start: round(start), duration, color: "rgba(0,0,0,0)", color2: `rgba(0,0,0,${look.scrim})`, transitionIn: continuesScrim ? "none" : "fade", transitionOut: "fade" });
     }
 
-    const ink = scene.media ? "#FFFFFF" : readableOn(scene.background ?? colors.primary, colors);
+    const ink = scene.media ? "#FFFFFF" : readableOn(sceneBackground(scene, colors), colors);
     const lead = transitionIn === "none" ? 0.15 : 0.35;
     if (scene.headline?.trim()) {
       titles.push(
@@ -371,6 +372,10 @@ function luminance(hex: string) {
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function sceneBackground(scene: StoryboardScene, colors: BrandKit["colors"]) {
+  return scene.background ? resolveColor(scene.background, colors) : colors.primary;
 }
 
 export function readableOn(background: string, colors: { dark: string; light: string }) {
