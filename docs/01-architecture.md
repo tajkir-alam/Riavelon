@@ -38,7 +38,7 @@
 | Worker | Node 22+ service (`apps/worker`): agent runs, publishing, automations, media rendering |
 | Rendering | Playwright Chromium (render routes in web app, signed tokens) + `ffmpeg-static` |
 | Storage | `StorageDriver` interface: S3-compatible (`@aws-sdk/client-s3`; SeaweedFS locally), Cloudinary (authenticated assets, signed URLs) or local disk. Keys: `workspaces/<ws>/uploads/<userId>|renders|generated|stock/<kind>/<yyyy-mm>/<assetId>.<ext>` |
-| AI | `@anthropic-ai/sdk`, `claude-opus-5-5`, streaming manual tool loop, per-workspace key + budget, optional platform key |
+| AI | `@anthropic-ai/sdk` (`claude-opus-5-5`, main) and `@google/genai` (`GEMINI_MODEL`, optional) behind one provider interface; manual tool loop, per-workspace keys + budget, optional platform keys |
 | Email | SMTP via nodemailer (console transport in development) |
 | Logs | pino (JSON in prod, pretty in dev) |
 | Tests / CI | Vitest for core logic, GitHub Actions: lint, typecheck, test, build |
@@ -48,10 +48,11 @@
 - **ADR-1 Messages API, own loop (not Managed Agents).** Tools act on our tenant data, need trust-level approval gates and per-workspace cost accounting; no sandbox needed.
 - **ADR-2 Own `DesignDocument` / `VideoProject` schemas.** Library-agnostic, AI-writable, brand tokens resolve at render time.
 - **ADR-3 Multi-tenant via workspaces.** Every domain row has `workspace_id`; every query goes through `requireWorkspace()` scoped helpers. Roles: owner, admin, member. Members create/review; owner/admin manage brand, channels, AI, members.
-- **ADR-4 AI credentials.** Workspace key (AES-256-GCM encrypted) → else platform `ANTHROPIC_API_KEY` if the operator enables `RIAVELON_PLATFORM_AI=on`. Monthly budget per workspace enforced before each call.
+- **ADR-4 AI credentials.** Workspace key (AES-256-GCM encrypted) → else platform `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` if the operator enables `RIAVELON_PLATFORM_AI=on`. A workspace may hold a Claude and a Gemini key; `tools.aiProvider` picks the active one, and if it has no key the other is used. No automatic fallback on errors. Monthly budget per workspace enforced before each call.
 - **ADR-5 No `cacheComponents`.** Every screen is per-request tenant data; PPR adds build-time traps with no benefit.
 - **ADR-6 Postgres as queue.** pg-boss keeps infra to two services (Postgres + S3) and gives transactional job enqueueing.
 - **ADR-7 Two role layers.** Workspace roles (`member.role`: owner, admin, member) govern a tenant. The platform role (`user.role`: user, superadmin) governs the server and is checked by `requireSuperAdmin()` / `adminAction()`. A super admin reaches tenant data only by signing in as a member (Better Auth impersonation, 1 hour, banner on every page, original session restored on exit), so every tenant read still goes through `requireWorkspace()`. Super admins are seeded from `RIAVELON_SUPER_ADMINS` at sign-up or with `pnpm admin:grant`.
+- **ADR-8 AI providers.** `core/ai/provider.ts` defines a `Conversation` (`next`, `addToolResults`, `addUserText`, `transcript`). `anthropic.ts` and `gemini.ts` each keep their native transcript so thinking signatures and server tool blocks are echoed back untouched; the agent loop, tools and usage recording are shared. Tools return neutral text/image blocks. Web research is Anthropic's web search tool or Gemini's Google Search grounding.
 
 ## Repository layout
 ```

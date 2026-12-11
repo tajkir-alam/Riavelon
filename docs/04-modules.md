@@ -12,7 +12,7 @@
 | Daily standup / EOD report | **Daily report** + **Weekly report** in Inbox (and email) |
 | Probation → trust | **Trust level** (Supervised / Trusted / Autonomous) |
 | Performance review | **Performance** page |
-| Tools the employee uses | **Settings → Tools** (Claude, Pexels, image generator) and **Channels** |
+| Tools the employee uses | **Settings → Tools** (Claude, optional Gemini, Pexels, image generator) and **Channels** |
 
 ## Navigation
 - **Work**: Desk · Assignments · Review · Inbox
@@ -64,7 +64,7 @@ Range 7/30/90 days: shipped (posts published, designs, videos), approval rate fi
 
 ## Settings (`/settings`)
 - Employee: name, hue, role title, trust level, working hours, timezone, salary benchmark.
-- Tools: Claude key (status, test), monthly budget, Pexels key, image generator key.
+- Tools: active AI switch (Claude or Gemini, only providers with a key), Claude key and optional Gemini key (status, test), monthly budget, Pexels key, image generator key.
 - Channels: connect per platform with guided credential forms, test, disconnect.
 - Team: members, roles, invite by email (Better Auth organizations).
 - Account: profile, password.
