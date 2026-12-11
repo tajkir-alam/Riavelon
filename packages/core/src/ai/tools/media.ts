@@ -3,7 +3,8 @@ import { generateImage, ImageGenerationError } from "../../integrations/openai-i
 import { importStock, searchStock, StockError } from "../../integrations/pexels";
 import { getAsset, listAssets } from "../../repos/assets";
 import { storage } from "../../storage";
-import { defineTool, ToolError, type ToolResultContent } from "../tool";
+import { defineTool, ToolError } from "../tool";
+import type { ToolBlock, ToolOutput } from "../provider";
 
 const MAX_INLINE_IMAGE_BYTES = 3_500_000;
 const INLINE_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
@@ -111,12 +112,12 @@ export const viewImage = defineTool({
   name: "view_image",
   description: "Look at an image to judge whether it fits (subject, mood, composition, empty space for text, quality). Pass an assetId from the library or a stockId from the latest stock photo search.",
   schema: z.object({ assetId: z.string().optional(), stockId: z.string().optional() }).refine((v) => v.assetId || v.stockId, "Pass assetId or stockId"),
-  run: async ({ assetId, stockId }, ctx): Promise<ToolResultContent> => {
+  run: async ({ assetId, stockId }, ctx): Promise<ToolOutput> => {
     if (stockId) {
       const item = ctx.stockResults.get(`image:${stockId}`) ?? ctx.stockResults.get(`video:${stockId}`);
       if (!item) throw new ToolError("Unknown stockId. Search first.");
       return [
-        { type: "image", source: { type: "url", url: item.previewUrl } },
+        { type: "image", url: item.previewUrl },
         { type: "text", text: `${item.kind} ${item.id}: ${item.alt || "no description"} (${item.width}×${item.height})` },
       ];
     }
@@ -124,7 +125,7 @@ export const viewImage = defineTool({
   },
 });
 
-export async function viewAsset(workspaceId: string, assetId: string): Promise<Exclude<ToolResultContent, string>> {
+export async function viewAsset(workspaceId: string, assetId: string): Promise<ToolBlock[]> {
   const asset = await getAsset(workspaceId, assetId);
   if (!asset) throw new ToolError("Asset not found.");
   if (asset.kind !== "image") throw new ToolError(`This is a ${asset.kind}; only images can be viewed. Use its name, tags and duration to judge it.`);
@@ -132,7 +133,7 @@ export async function viewAsset(workspaceId: string, assetId: string): Promise<E
   if (asset.size > MAX_INLINE_IMAGE_BYTES) throw new ToolError("The image is too large to view; judge it from its name and tags.");
   const data = (await storage().getBuffer(asset.storageKey)).toString("base64");
   return [
-    { type: "image", source: { type: "base64", media_type: asset.mime as "image/jpeg", data } },
+    { type: "image", mediaType: asset.mime, data },
     { type: "text", text: `${asset.name} (${asset.width ?? "?"}×${asset.height ?? "?"}, ${asset.origin})` },
   ];
 }

@@ -4,7 +4,8 @@ import { getAssets } from "../../repos/assets";
 import { addDeliverables } from "../../repos/assignments";
 import { createDesign, getDesign, queueDesignRender, updateDesign } from "../../repos/designs";
 import { COLOR_TOKENS, createFromTemplate, DESIGN_PRESETS, DESIGN_TEMPLATES, fillSlots, getPreset, getTemplate, rebuildDesign, type DesignTemplate, type Slots } from "../../design";
-import { defineTool, requireAssignment, ToolError, type AgentContext, type ToolResultContent } from "../tool";
+import { defineTool, requireAssignment, ToolError, type AgentContext } from "../tool";
+import type { ToolOutput } from "../provider";
 import { viewAsset } from "./media";
 
 const RENDER_WAIT_MS = 90_000;
@@ -55,7 +56,7 @@ function templateFor(id: string) {
   return template;
 }
 
-async function renderAndShow(ctx: AgentContext, designId: string): Promise<ToolResultContent> {
+async function renderAndShow(ctx: AgentContext, designId: string): Promise<ToolOutput> {
   const since = Date.now();
   await queueDesignRender(ctx.workspaceId, designId);
   while (Date.now() - since < RENDER_WAIT_MS) {

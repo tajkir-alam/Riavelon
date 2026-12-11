@@ -6,6 +6,7 @@
   "exports": {
     "./activity": "./src/activity.ts",
     "./ai": "./src/ai/index.ts",
+    "./ai/keys": "./src/ai/keys.ts",
     "./crypto": "./src/crypto.ts",
     "./db": "./src/db/index.ts",
     "./db/migrate": "./src/db/migrate.ts",
@@ -35,6 +36,7 @@
     "db:migrate": "tsx --env-file=../../.env src/db/migrate-cli.ts",
     "db:studio": "drizzle-kit studio",
     "storage:check": "tsx --env-file=../../.env src/storage-check-cli.ts",
+    "ai:check": "tsx --env-file=../../.env src/ai/check-cli.ts",
     "typecheck": "tsc --noEmit",
     "lint": "echo core: typecheck covers lint",
     "test": "vitest run",
@@ -44,6 +46,7 @@
     "@anthropic-ai/sdk": "^1.19.0",
     "@aws-sdk/client-s3": "^3.1188.0",
     "@aws-sdk/s3-request-presigner": "^3.1188.0",
+    "@google/genai": "^3.9.0",
     "cloudinary": "^2.11.0",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",

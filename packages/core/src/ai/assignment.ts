@@ -1,5 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
-import type { BetaToolUnion } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { and, eq, gte } from "drizzle-orm";
 import { db, schema } from "../db";
 import type { Assignment } from "../db/schema";
@@ -12,6 +10,7 @@ import { runAgent } from "./agent";
 import { buildBriefing, type RunReason } from "./briefing";
 import { aiFor, AiUnavailableError, BudgetExceededError } from "./client";
 import { loadWorkplace, systemPrompt, type Workplace } from "./context";
+import { AiKeyRejectedError, AiRequestRejectedError } from "./provider";
 import type { AgentContext, AgentTool } from "./tool";
 import { CREATIVE_TOOLS } from "./tools/creative";
 import { mediaTools } from "./tools/media";
@@ -23,10 +22,10 @@ const NUDGE =
 
 const ITERATIONS: Partial<Record<Assignment["type"], number>> = { campaign: 80, content_plan: 80, research: 50 };
 
-export function assignmentTools(w: Workplace): { tools: AgentTool[]; serverTools: BetaToolUnion[] } {
+export function assignmentTools(w: Workplace): { tools: AgentTool[]; webSearch: boolean } {
   return {
     tools: [...WORK_TOOLS, ...POST_TOOLS, ...CREATIVE_TOOLS, ...mediaTools({ stock: Boolean(w.tools.pexelsKey), generation: Boolean(w.tools.imageGeneration && w.tools.openaiKey) })],
-    serverTools: w.tools.webResearch ? [{ type: "web_search_20260318", name: "web_search", max_uses: 10 }] : [],
+    webSearch: w.tools.webResearch,
   };
 }
 
@@ -60,15 +59,15 @@ export async function runAssignment(input: { workspaceId: string; assignmentId: 
 
   try {
     const briefing = await buildBriefing(workspaceId, working, reason, workplace.employee.timezone, workplace.employee.name);
-    const { tools, serverTools } = assignmentTools(workplace);
+    const { tools, webSearch } = assignmentTools(workplace);
     const result = await runAgent({
-      client: access.client,
+      provider: access.provider,
       ctx,
       purpose: `assignment:${assignment.type}`,
       system: systemPrompt(workplace),
-      messages: [{ role: "user", content: briefing }],
+      message: briefing,
       tools,
-      serverTools,
+      webSearch,
       maxIterations: ITERATIONS[assignment.type] ?? 50,
       nudge: NUDGE,
       isCancelled: async () => (await getAssignment(workspaceId, assignmentId))?.status === "cancelled",
@@ -100,10 +99,8 @@ export async function runAssignment(input: { workspaceId: string; assignmentId: 
       await notifyBudget(workspaceId, error.message);
       return failAssignment(workspaceId, assignmentId, error.message);
     }
-    if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
-      return failAssignment(workspaceId, assignmentId, "Claude rejected the API key. Update it in Settings → Tools, then retry.");
-    }
-    if (error instanceof Anthropic.BadRequestError) {
+    if (error instanceof AiKeyRejectedError) return failAssignment(workspaceId, assignmentId, error.message);
+    if (error instanceof AiRequestRejectedError) {
       logger.error({ err: error, assignmentId }, "assignment run rejected by the API");
       return failAssignment(workspaceId, assignmentId, "The AI request was rejected. Retry; if it keeps happening, simplify the brief or the reference files.");
     }

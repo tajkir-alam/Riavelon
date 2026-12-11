@@ -33,6 +33,9 @@ const EnvSchema = z.object({
   MAX_AUDIO_UPLOAD_MB: z.coerce.number().positive().max(5000).default(100),
   RIAVELON_PLATFORM_AI: bool.default(false),
   ANTHROPIC_API_KEY: z.string().optional(),
+  /** Optional second provider. Workspaces can add their own Gemini key and switch to it in Settings → Tools. */
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.8-flash"),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),
   SMTP_USER: z.string().optional(),

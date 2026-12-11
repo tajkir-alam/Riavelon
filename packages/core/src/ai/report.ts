@@ -75,18 +75,13 @@ function plainReport(f: Facts): string {
 
 async function writtenReport(workspaceId: string, w: Workplace, facts: Facts, signal: AbortSignal): Promise<string | null> {
   try {
-    const { client } = await aiFor(workspaceId);
+    const { provider } = await aiFor(workspaceId);
     const result = await runAgent({
-      client,
+      provider,
       ctx: { workspaceId, assignment: null, employee: w.employee, handbook: w.handbook, kit: w.kit, tools: w.tools, signal, stockResults: new Map() },
       purpose: `report:${facts.period}`,
       system: `You are ${w.employee.name}, ${w.employee.role} at ${w.handbook.businessName || "the business"}. You write your ${facts.period === "daily" ? "end-of-day" : "end-of-week"} report to your manager, the way a reliable junior employee would: short, specific, honest, no filler and no greeting fluff. Write in ${w.handbook.language || "English"}.`,
-      messages: [
-        {
-          role: "user",
-          content: `${nowLine(w.employee.timezone)}\n\nFacts for this ${facts.period === "daily" ? "day" : "week"} (JSON):\n${JSON.stringify(facts)}\n\nWrite the report in Markdown: one opening sentence with the headline, then short sections only where there is something to say: "Done", "Needs your attention" (most important first, phrased as clear asks), "In progress", "Coming up"${facts.period === "weekly" ? ', and "Next week I suggest" with 2–3 concrete content ideas based on the handbook goals and what was published' : ""}. Mention the spend in one line at the end. Under ${facts.period === "daily" ? 160 : 260} words. If nothing happened, say so in one or two sentences and suggest what to assign.`,
-        },
-      ],
+      message: `${nowLine(w.employee.timezone)}\n\nFacts for this ${facts.period === "daily" ? "day" : "week"} (JSON):\n${JSON.stringify(facts)}\n\nWrite the report in Markdown: one opening sentence with the headline, then short sections only where there is something to say: "Done", "Needs your attention" (most important first, phrased as clear asks), "In progress", "Coming up"${facts.period === "weekly" ? ', and "Next week I suggest" with 2–3 concrete content ideas based on the handbook goals and what was published' : ""}. Mention the spend in one line at the end. Under ${facts.period === "daily" ? 160 : 260} words. If nothing happened, say so in one or two sentences and suggest what to assign.`,
       tools: [],
       maxIterations: 2,
       maxTokens: 4000,

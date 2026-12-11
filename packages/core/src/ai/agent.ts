@@ -1,33 +1,25 @@
-import Anthropic from "@anthropic-ai/sdk";
-import type {
-  BetaContentBlockParam,
-  BetaMessage,
-  BetaMessageParam,
-  BetaTextBlockParam,
-  BetaToolResultBlockParam,
-  BetaToolUnion,
-  BetaToolUseBlock,
-} from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { eq } from "drizzle-orm";
 import { db, schema } from "../db";
 import { newId } from "../id";
 import { logger } from "../logger";
-import { assertBudget, MODEL, trackUsage } from "./client";
-import { toApiTool, ToolError, type AgentContext, type AgentTool } from "./tool";
+import { recordUsage } from "../repos/usage";
+import { assertBudget } from "./client";
+import type { Effort, ModelProvider, ToolCall, ToolResult, Turn } from "./provider";
+import { ToolError, type AgentContext, type AgentTool } from "./tool";
 
 export type AgentOutcome = "handed_in" | "asked" | "ended" | "refused" | "exhausted" | "cancelled";
 
 export type AgentRunOptions = {
-  client: Anthropic;
+  provider: ModelProvider;
   ctx: AgentContext;
   purpose: string;
   system: string;
-  messages: BetaMessageParam[];
+  message: string;
   tools: AgentTool[];
-  serverTools?: BetaToolUnion[];
+  webSearch?: boolean;
   maxIterations?: number;
   maxTokens?: number;
-  effort?: "low" | "medium" | "high";
+  effort?: Effort;
   /** Nudge text sent once if the model stops without calling a terminal tool. */
   nudge?: string;
   /** Checked before every model call; lets the owner stop the work between steps. */
@@ -36,17 +28,19 @@ export type AgentRunOptions = {
 
 export type AgentResult = { outcome: AgentOutcome; text: string; costUsd: number; runId: string };
 
-export class AgentError extends Error {}
-
-const JSON_RETRIES = 2;
-
 export async function runAgent(options: AgentRunOptions): Promise<AgentResult> {
-  const { client, ctx, purpose, tools } = options;
+  const { provider, ctx, purpose, tools } = options;
   const byName = new Map(tools.map((t) => [t.name, t]));
-  const apiTools: BetaToolUnion[] = [...tools.map(toApiTool), ...(options.serverTools ?? [])];
-  const system: BetaTextBlockParam[] = [{ type: "text", text: options.system }];
-  const messages = [...options.messages];
   const maxIterations = options.maxIterations ?? 40;
+  const conversation = provider.start({
+    purpose,
+    system: options.system,
+    firstMessage: options.message,
+    tools,
+    webSearch: options.webSearch ?? false,
+    maxTokens: options.maxTokens ?? 32_000,
+    effort: options.effort ?? "high",
+  });
 
   const runId = newId("run");
   await db.insert(schema.agentRuns).values({ id: runId, workspaceId: ctx.workspaceId, assignmentId: ctx.assignment?.id ?? null, purpose });
@@ -54,12 +48,11 @@ export async function runAgent(options: AgentRunOptions): Promise<AgentResult> {
   let costUsd = 0;
   let iterations = 0;
   let nudged = false;
-  let jsonFailures = 0;
 
   const save = (status: "running" | "completed" | "waiting" | "failed" | "blocked", error?: string) =>
     db
       .update(schema.agentRuns)
-      .set({ messages: redactTranscript(messages), iterations, costUsd, status, error: error ?? null, finishedAt: status === "running" ? null : new Date() })
+      .set({ messages: redactTranscript(conversation.transcript()), iterations, costUsd, status, error: error ?? null, finishedAt: status === "running" ? null : new Date() })
       .where(eq(schema.agentRuns.id, runId));
 
   try {
@@ -72,71 +65,44 @@ export async function runAgent(options: AgentRunOptions): Promise<AgentResult> {
       await assertBudget(ctx.workspaceId);
       iterations++;
 
-      let message: BetaMessage;
-      try {
-        const stream = client.beta.messages.stream(
-          {
-            model: MODEL,
-            max_tokens: options.maxTokens ?? 32_000,
-            system,
-            messages,
-            tools: apiTools,
-            cache_control: { type: "ephemeral" },
-            output_config: { effort: options.effort ?? "high" },
-            betas: ["server-side-fallback-2026-07-01"],
-            fallbacks: "default",
-          },
-          { signal: ctx.signal },
-        );
-        message = await stream.finalMessage();
-        jsonFailures = 0;
-      } catch (error) {
-        if (error instanceof Anthropic.APIError || ctx.signal.aborted || jsonFailures++ >= JSON_RETRIES) throw error;
-        logger.warn({ err: error, runId }, "unparseable tool input or dropped stream, re-issuing the turn");
-        continue;
-      }
+      const turn: Turn = await conversation.next(ctx.signal);
+      await recordUsage(ctx.workspaceId, { ...turn.usage, purpose });
+      costUsd += turn.usage.costUsd;
 
-      costUsd += await trackUsage(ctx.workspaceId, purpose, message.model, message.usage);
-
-      if (message.stop_reason === "refusal") {
+      if (turn.stop === "refusal") {
         await save("blocked", "refusal");
         return { outcome: "refused", text: "", costUsd, runId };
       }
+      if (turn.stop === "pause") continue;
 
-      messages.push({ role: "assistant", content: message.content as BetaContentBlockParam[] });
-
-      if (message.stop_reason === "pause_turn") continue;
-
-      const toolUses = message.content.filter((b): b is BetaToolUseBlock => b.type === "tool_use");
-
-      if (!toolUses.length) {
-        if (message.stop_reason === "max_tokens") {
-          messages.push({ role: "user", content: "Continue." });
+      if (!turn.toolCalls.length) {
+        if (turn.stop === "max_tokens") {
+          conversation.addUserText("Continue.");
           continue;
         }
         if (options.nudge && !nudged) {
           nudged = true;
-          messages.push({ role: "user", content: options.nudge });
+          conversation.addUserText(options.nudge);
           continue;
         }
         await save("completed");
-        return { outcome: "ended", text: finalText(message), costUsd, runId };
+        return { outcome: "ended", text: turn.text, costUsd, runId };
       }
 
-      if (message.stop_reason === "max_tokens") {
-        messages.push({ role: "user", content: toolUses.map((t) => truncatedResult(t.id)) });
+      if (turn.stop === "max_tokens") {
+        await conversation.addToolResults(turn.toolCalls.map(truncatedResult));
         continue;
       }
 
-      const results: BetaToolResultBlockParam[] = [];
-      for (const use of toolUses) {
+      const results: ToolResult[] = [];
+      for (const call of turn.toolCalls) {
         if (ctx.finished) {
-          results.push({ type: "tool_result", tool_use_id: use.id, is_error: true, content: "Skipped: the assignment was already handed in or paused." });
+          results.push({ id: call.id, name: call.name, isError: true, content: "Skipped: the assignment was already handed in or paused." });
           continue;
         }
-        results.push(await executeTool(byName.get(use.name), use, ctx));
+        results.push(await executeTool(byName.get(call.name), call, ctx));
       }
-      messages.push({ role: "user", content: results });
+      await conversation.addToolResults(results);
 
       if (ctx.finished) {
         await save(ctx.finished === "asked" ? "waiting" : "completed");
@@ -152,39 +118,32 @@ export async function runAgent(options: AgentRunOptions): Promise<AgentResult> {
   }
 }
 
-async function executeTool(tool: AgentTool | undefined, use: BetaToolUseBlock, ctx: AgentContext): Promise<BetaToolResultBlockParam> {
-  if (!tool) return { type: "tool_result", tool_use_id: use.id, is_error: true, content: `Unknown tool "${use.name}".` };
-  const parsed = tool.schema.safeParse(use.input);
+async function executeTool(tool: AgentTool | undefined, call: ToolCall, ctx: AgentContext): Promise<ToolResult> {
+  const fail = (content: string): ToolResult => ({ id: call.id, name: call.name, isError: true, content });
+  if (!tool) return fail(`Unknown tool "${call.name}".`);
+  const parsed = tool.schema.safeParse(call.input);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".") || "input"}: ${i.message}`).join("; ");
-    return { type: "tool_result", tool_use_id: use.id, is_error: true, content: `Invalid input (${issues}). Fix the input and call the tool again.` };
+    return fail(`Invalid input (${issues}). Fix the input and call the tool again.`);
   }
   try {
     const output = await tool.run(parsed.data, ctx);
     const content = typeof output === "string" || Array.isArray(output) ? output : JSON.stringify(output);
-    return { type: "tool_result", tool_use_id: use.id, content };
+    return { id: call.id, name: call.name, content };
   } catch (error) {
-    if (error instanceof ToolError) return { type: "tool_result", tool_use_id: use.id, is_error: true, content: error.message };
+    if (error instanceof ToolError) return fail(error.message);
     if (ctx.signal.aborted) throw error;
-    logger.error({ err: error, tool: use.name }, "agent tool failed");
-    return { type: "tool_result", tool_use_id: use.id, is_error: true, content: "The tool failed unexpectedly. Try a different approach or continue without it." };
+    logger.error({ err: error, tool: call.name }, "agent tool failed");
+    return fail("The tool failed unexpectedly. Try a different approach or continue without it.");
   }
 }
 
-function truncatedResult(id: string): BetaToolResultBlockParam {
-  return { type: "tool_result", tool_use_id: id, is_error: true, content: "Your output was cut off before this tool input was complete. Call the tool again with shorter input." };
-}
-
-function finalText(message: BetaMessage) {
-  return message.content
-    .filter((b) => b.type === "text")
-    .map((b) => (b as { text: string }).text)
-    .join("\n")
-    .trim();
+function truncatedResult(call: ToolCall): ToolResult {
+  return { id: call.id, name: call.name, isError: true, content: "Your output was cut off before this tool input was complete. Call the tool again with shorter input." };
 }
 
 /** Strips base64 image payloads so transcripts stay small in the database. */
-function redactTranscript(messages: BetaMessageParam[]): unknown[] {
+function redactTranscript(messages: unknown[]): unknown[] {
   return JSON.parse(
     JSON.stringify(messages, (key, value) => (key === "data" && typeof value === "string" && value.length > 512 ? "[binary omitted]" : value)),
   ) as unknown[];

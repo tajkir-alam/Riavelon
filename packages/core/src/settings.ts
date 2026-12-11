@@ -3,8 +3,14 @@ import { decrypt, encrypt } from "./crypto";
 import { db, schema } from "./db";
 import { DEFAULT_EMPLOYEE, type EmployeeProfile } from "./domain";
 
+export const AI_PROVIDERS = ["anthropic", "gemini"] as const;
+export type AiProviderId = (typeof AI_PROVIDERS)[number];
+
 export type ToolSettings = {
   anthropicKey?: string;
+  geminiKey?: string;
+  /** Which AI does the work when both keys are set. */
+  aiProvider?: AiProviderId;
   pexelsKey?: string;
   openaiKey?: string;
   monthlyBudgetUsd: number;
@@ -27,7 +33,7 @@ const DEFAULTS = {
 export type SettingKey = keyof typeof DEFAULTS;
 export type SettingValue<K extends SettingKey> = (typeof DEFAULTS)[K];
 
-const SECRET_FIELDS: Partial<Record<SettingKey, string[]>> = { tools: ["anthropicKey", "pexelsKey", "openaiKey"] };
+const SECRET_FIELDS: Partial<Record<SettingKey, string[]>> = { tools: ["anthropicKey", "geminiKey", "pexelsKey", "openaiKey"] };
 const SEALED = "enc:";
 
 function transformSecrets(key: SettingKey, value: Record<string, unknown>, mode: "seal" | "open") {

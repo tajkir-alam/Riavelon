@@ -3,7 +3,7 @@ import { db, schema } from "../db";
 import { newId } from "../id";
 
 export type UsageInput = {
-  provider: "anthropic" | "pexels" | "openai";
+  provider: "anthropic" | "gemini" | "pexels" | "openai";
   model: string;
   purpose: string;
   inputTokens?: number;

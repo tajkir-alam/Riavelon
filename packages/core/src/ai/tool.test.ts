@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toApiTool } from "./tool";
+import { toClaudeTool } from "./anthropic";
+import { inputSchema } from "./tool";
 import { CREATIVE_TOOLS } from "./tools/creative";
 import { mediaTools } from "./tools/media";
 import { POST_TOOLS } from "./tools/posts";
@@ -12,12 +13,18 @@ describe("agent tools", () => {
     expect(new Set(ALL.map((t) => t.name)).size).toBe(ALL.length);
   });
 
-  it.each(ALL.map((t) => [t.name, t] as const))("%s converts to an API tool", (_, tool) => {
-    const api = toApiTool(tool);
+  it.each(ALL.map((t) => [t.name, t] as const))("%s converts to a Claude tool", (_, tool) => {
+    const api = toClaudeTool(tool);
     expect(api.input_schema.type).toBe("object");
     expect(api.input_schema).not.toHaveProperty("$schema");
     expect(api.eager_input_streaming).toBe(true);
     expect(api.description?.length ?? 0).toBeGreaterThan(40);
+  });
+
+  it.each(ALL.map((t) => [t.name, t] as const))("%s has a plain JSON schema for other providers", (_, tool) => {
+    const schema = inputSchema(tool);
+    expect(schema.type).toBe("object");
+    expect(schema).not.toHaveProperty("$schema");
   });
 
   it("rejects malformed input before running", () => {

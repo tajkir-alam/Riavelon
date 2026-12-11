@@ -37,19 +37,14 @@ export async function reviewHandbook(workspaceId: string, signal: AbortSignal = 
   });
 
   try {
-    const { client } = await aiFor(workspaceId);
+    const { provider } = await aiFor(workspaceId);
     const w = await loadWorkplace(workspaceId);
     await runAgent({
-      client,
+      provider,
       ctx: { workspaceId, assignment: null, employee: w.employee, handbook: { ...w.handbook, summary: "" }, kit: w.kit, tools: w.tools, signal, stockResults: new Map() },
       purpose: "onboarding",
       system: systemPrompt({ ...w, handbook: { ...w.handbook, summary: "" } }),
-      messages: [
-        {
-          role: "user",
-          content: `${nowLine(w.employee.timezone)}\n\nIt's your first day. The owner just filled in the handbook above. Read it carefully, then call save_onboarding_notes with (1) your working notes on the business and (2) two to four first assignments you propose, the ones that would create the most value in week one given the goals, platforms and posting target. Be concrete and specific to this business, not generic.`,
-        },
-      ],
+      message: `${nowLine(w.employee.timezone)}\n\nIt's your first day. The owner just filled in the handbook above. Read it carefully, then call save_onboarding_notes with (1) your working notes on the business and (2) two to four first assignments you propose, the ones that would create the most value in week one given the goals, platforms and posting target. Be concrete and specific to this business, not generic.`,
       tools: [saveNotes],
       maxIterations: 3,
       maxTokens: 8000,
