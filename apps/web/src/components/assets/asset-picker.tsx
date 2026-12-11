@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fetchAssets, importStockMedia, searchStockMedia } from "@/features/assets/actions";
 import type { AssetDTO } from "@/features/assets/dto";
 import type { StockItem } from "@riavelon/core/integrations/pexels";
-import { ACCEPTED_MEDIA, uploadFile } from "@/lib/upload";
+import { ACCEPTED_MEDIA, describeLimits, getUploadLimits, oversizeReason, uploadFile, type UploadLimits } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 import { AssetThumb } from "./asset-thumb";
 
@@ -121,9 +121,23 @@ export function UploadPane({ onUploaded, compact }: { onUploaded: (asset: AssetD
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [progress, setProgress] = useState<Record<string, number>>({});
+  const [limits, setLimits] = useState<UploadLimits | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    getUploadLimits().then((l) => live && setLimits(l));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   async function handle(files: FileList | File[]) {
     for (const file of Array.from(files)) {
+      const tooBig = oversizeReason(file, limits);
+      if (tooBig) {
+        toast.error(tooBig);
+        continue;
+      }
       setProgress((p) => ({ ...p, [file.name]: 0 }));
       try {
         const asset = await uploadFile(file, (f) => setProgress((p) => ({ ...p, [file.name]: f })));
@@ -152,7 +166,7 @@ export function UploadPane({ onUploaded, compact }: { onUploaded: (asset: AssetD
       <input ref={input} type="file" multiple accept={ACCEPTED_MEDIA} className="hidden" onChange={(e) => e.target.files && handle(e.target.files)} />
       <div className="mb-3 grid size-12 place-items-center rounded-2xl bg-aurora-soft ring-1 ring-white/10"><Upload className="size-5 text-primary" /></div>
       <p className="text-sm font-medium">Drop files here or click to browse</p>
-      <p className="mt-1 text-xs text-fg-subtle">Images, videos and audio · up to 500 MB each</p>
+      <p className="mt-1 text-xs text-fg-subtle">{limits ? describeLimits(limits) : "Images, videos and audio"}</p>
       {Object.entries(progress).map(([name, f]) => (
         <div key={name} className="mt-3 w-full max-w-sm text-left">
           <div className="mb-1 flex justify-between text-xs text-fg-muted"><span className="truncate">{name}</span><span>{Math.round(f * 100)}%</span></div>

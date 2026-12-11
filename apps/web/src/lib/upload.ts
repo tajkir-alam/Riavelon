@@ -4,6 +4,36 @@ import type { AssetDTO } from "@/features/assets/dto";
 
 export const ACCEPTED_MEDIA = "image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/wav,audio/x-wav,audio/ogg";
 
+export type UploadLimits = { image: number; video: number; audio: number };
+
+let limitsRequest: Promise<UploadLimits | null> | undefined;
+
+/** Per-kind size limits from the server (MAX_*_UPLOAD_MB), fetched once per page load. */
+export function getUploadLimits() {
+  limitsRequest ??= fetch("/api/assets/upload").then((r) => (r.ok ? (r.json() as Promise<UploadLimits>) : null)).catch(() => null);
+  return limitsRequest;
+}
+
+const mb = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${Number((bytes / 1024 / 1024).toFixed(1))} MB`);
+const kindOf = (mime: string) => (mime.startsWith("image/") ? "image" : mime.startsWith("video/") ? "video" : mime.startsWith("audio/") ? "audio" : null);
+const LABEL = { image: "Images", video: "Videos", audio: "Audio files" } as const;
+
+/** The reason a file is too big, or null. The server checks again. */
+export function oversizeReason(file: File, limits: UploadLimits | null) {
+  const kind = kindOf(file.type);
+  if (!kind || !limits || file.size <= limits[kind]) return null;
+  return `“${file.name}” is ${mb(file.size)}. ${LABEL[kind]} can be up to ${mb(limits[kind])}.`;
+}
+
+/** "Images up to 10 MB · videos and audio up to 100 MB" */
+export function describeLimits(limits: UploadLimits) {
+  const groups = new Map<number, string[]>();
+  for (const kind of ["image", "video", "audio"] as const) groups.set(limits[kind], [...(groups.get(limits[kind]) ?? []), kind === "image" ? "images" : kind === "video" ? "videos" : "audio"]);
+  const parts = [...groups].map(([bytes, kinds]) => `${kinds.join(" and ")} up to ${mb(bytes)}`);
+  const text = parts.length === 1 ? `Images, videos and audio · up to ${mb(limits.image)} each` : parts.join(" · ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 async function probe(file: File): Promise<{ width?: number; height?: number; duration?: number }> {
   const url = URL.createObjectURL(file);
   try {

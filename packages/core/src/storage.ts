@@ -79,7 +79,10 @@ class S3Driver implements StorageDriver {
       region: e.S3_REGION,
       forcePathStyle: e.S3_FORCE_PATH_STYLE,
       credentials: e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY ? { accessKeyId: e.S3_ACCESS_KEY_ID, secretAccessKey: e.S3_SECRET_ACCESS_KEY } : undefined,
-    };
+      // Default checksums get baked into presigned PUT URLs for an empty body, so browser uploads fail with BadDigest.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
+    } as const;
     this.client = new S3Client({ ...base, endpoint: e.S3_ENDPOINT || undefined });
     this.publicClient = new S3Client({ ...base, endpoint: e.S3_PUBLIC_ENDPOINT || e.S3_ENDPOINT || undefined });
     this.bucket = e.S3_BUCKET;
@@ -339,4 +342,22 @@ export const EXT_BY_MIME: Record<string, string> = {
   "audio/webm": "weba",
 };
 
-export const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;
+const MB = 1024 * 1024;
+
+/** Largest file per kind in bytes, from MAX_*_UPLOAD_MB. */
+export function uploadLimits(): Record<StorageKind, number> {
+  const e = env();
+  const bytes = (mb: number) => Math.floor(mb * MB);
+  return { image: bytes(e.MAX_IMAGE_UPLOAD_MB), video: bytes(e.MAX_VIDEO_UPLOAD_MB), audio: bytes(e.MAX_AUDIO_UPLOAD_MB) };
+}
+
+export const formatMb = (bytes: number) => (bytes < MB ? `${Math.round(bytes / 1024)} KB` : `${Number((bytes / MB).toFixed(1))} MB`);
+
+export class FileTooLargeError extends Error {}
+
+const KIND_LABEL: Record<StorageKind, string> = { image: "Images", video: "Videos", audio: "Audio files" };
+
+export function assertWithinLimit(kind: StorageKind, size: number, name?: string) {
+  const limit = uploadLimits()[kind];
+  if (size > limit) throw new FileTooLargeError(`${name ? `“${name}”` : "This file"} is ${formatMb(size)}. ${KIND_LABEL[kind]} can be up to ${formatMb(limit)}.`);
+}

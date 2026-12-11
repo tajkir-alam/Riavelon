@@ -2,7 +2,7 @@ import { and, desc, eq, ilike, inArray, sql, type SQL } from "drizzle-orm";
 import { db, schema } from "../db";
 import type { Asset, AssetKind } from "../db/schema";
 import { newId } from "../id";
-import { EXT_BY_MIME, storage, storageKey } from "../storage";
+import { assertWithinLimit, EXT_BY_MIME, FileTooLargeError, storage, storageKey } from "../storage";
 
 export type AssetFilter = { kind?: AssetKind; query?: string; origin?: Asset["origin"]; limit?: number; offset?: number };
 
@@ -51,6 +51,7 @@ export type NewAssetMeta = {
 export async function storeAsset(workspaceId: string, body: Buffer | Uint8Array, meta: NewAssetMeta): Promise<Asset> {
   const kind = kindFromMime(meta.mime);
   if (!kind) throw new Error(`Unsupported media type ${meta.mime}`);
+  assertWithinLimit(kind, body.byteLength, meta.name);
   const id = newId("ast");
   const key = storageKey({ workspaceId, origin: meta.origin, kind, ext: EXT_BY_MIME[meta.mime] ?? "bin", userId: meta.uploadedBy, id });
   await storage().put(key, body, meta.mime);
@@ -81,6 +82,7 @@ export async function storeAsset(workspaceId: string, body: Buffer | Uint8Array,
 export async function reserveUpload(workspaceId: string, meta: NewAssetMeta & { size: number }) {
   const kind = kindFromMime(meta.mime);
   if (!kind || !EXT_BY_MIME[meta.mime]) throw new Error("This file type isn't supported.");
+  assertWithinLimit(kind, meta.size, meta.name);
   const id = newId("ast");
   const key = storageKey({ workspaceId, origin: meta.origin, kind, ext: EXT_BY_MIME[meta.mime], userId: meta.uploadedBy, id });
   await db.insert(schema.assets).values({
@@ -105,6 +107,15 @@ export async function finalizeUpload(workspaceId: string, id: string, dims: { wi
   if (!asset) throw new Error("Upload not found");
   const size = await storage().size(asset.storageKey);
   if (size === null) throw new Error("The file didn't reach storage. Try again.");
+  try {
+    assertWithinLimit(asset.kind, size, asset.name);
+  } catch (error) {
+    if (error instanceof FileTooLargeError) {
+      await storage().delete(asset.storageKey).catch(() => {});
+      await db.delete(schema.assets).where(eq(schema.assets.id, id));
+    }
+    throw error;
+  }
   const [row] = await db
     .update(schema.assets)
     .set({ status: "ready", size, width: dims.width ?? null, height: dims.height ?? null, duration: dims.duration ?? null })

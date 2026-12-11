@@ -25,6 +25,10 @@ const EnvSchema = z.object({
   CLOUDINARY_URL: z.string().regex(/^cloudinary:\/\/[^:]+:[^@]+@[\w-]+$/, "CLOUDINARY_URL must look like cloudinary://key:secret@cloud_name").optional().or(z.literal("")),
   /** Root folder in the Cloudinary media library. Use a different one per environment (riavelon-dev, riavelon). */
   CLOUDINARY_FOLDER: z.string().regex(/^[\w-]+$/, "CLOUDINARY_FOLDER may only use letters, numbers, - and _").default("riavelon"),
+  /** Largest file per kind, in MB. Defaults match Cloudinary's free tier; raise them for S3. Applies to uploads, renders, stock and AI images. */
+  MAX_IMAGE_UPLOAD_MB: z.coerce.number().positive().max(5000).default(10),
+  MAX_VIDEO_UPLOAD_MB: z.coerce.number().positive().max(5000).default(100),
+  MAX_AUDIO_UPLOAD_MB: z.coerce.number().positive().max(5000).default(100),
   RIAVELON_PLATFORM_AI: bool.default(false),
   ANTHROPIC_API_KEY: z.string().optional(),
   SMTP_HOST: z.string().optional(),

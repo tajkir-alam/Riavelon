@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { assertKey, cloudinaryRef, storageKey } from "./storage";
+import { assertKey, assertWithinLimit, cloudinaryRef, FileTooLargeError, storageKey, uploadLimits } from "./storage";
+
+Object.assign(process.env, {
+  AUTH_SECRET: "test-secret-test-secret-test-secret-123",
+  DATABASE_URL: "postgres://test",
+  MAX_IMAGE_UPLOAD_MB: "10",
+  MAX_VIDEO_UPLOAD_MB: "100",
+  MAX_AUDIO_UPLOAD_MB: "2.5",
+});
 
 const date = new Date("2026-12-11T10:00:00Z");
 
@@ -53,5 +61,17 @@ describe("cloudinaryRef", () => {
     expect(ref.resourceType).toBe("raw");
     expect(ref.publicId).toBe("riavelon-dev/workspaces/ws_1/uploads/u1/audio/2026-12/ast_c.weba");
     expect(ref.format).toBeUndefined();
+  });
+});
+
+describe("upload limits", () => {
+  it("reads per-kind limits in MB from the environment", () => {
+    expect(uploadLimits()).toEqual({ image: 10 * 1024 * 1024, video: 100 * 1024 * 1024, audio: 2.5 * 1024 * 1024 });
+  });
+
+  it("allows files up to the limit and explains anything bigger", () => {
+    expect(() => assertWithinLimit("image", 10 * 1024 * 1024)).not.toThrow();
+    expect(() => assertWithinLimit("image", 12 * 1024 * 1024, "hero.png")).toThrow(new FileTooLargeError("“hero.png” is 12 MB. Images can be up to 10 MB."));
+    expect(() => assertWithinLimit("audio", 3 * 1024 * 1024)).toThrow("This file is 3 MB. Audio files can be up to 2.5 MB.");
   });
 });
