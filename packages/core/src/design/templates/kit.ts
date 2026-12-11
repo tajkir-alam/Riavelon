@@ -157,6 +157,7 @@ export function pill(
   label: string,
   style: { fill: Fill; color: string; stroke?: string; strokeWidth?: number; slot?: string; fontWeight?: number; uppercase?: boolean; letterSpacing?: number; name?: string },
 ): DesignElement[] {
+  if (!label.trim()) return [];
   const size = at.h * 0.42;
   const uppercase = style.uppercase ?? true;
   const letterSpacing = style.letterSpacing ?? (uppercase ? 0.14 : 0);
@@ -187,7 +188,8 @@ export function brandMark(kit: BrandKit, b: Box, color: string, align: "left" | 
 }
 
 export function documentOf(f: Frame, background: Fill, elements: (DesignElement | DesignElement[] | false | null | undefined)[]): DesignDocument {
-  return { version: 1, width: f.W, height: f.H, background, elements: elements.flat().filter((e): e is DesignElement => Boolean(e)) };
+  const kept = elements.flat().filter((e): e is DesignElement => Boolean(e)).filter((e) => !(e.type === "text" && !e.text.trim()));
+  return { version: 1, width: f.W, height: f.H, background, elements: kept };
 }
 
 /** Deterministic pseudo-random numbers, so decorations look hand-placed but never change between renders. */

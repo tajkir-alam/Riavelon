@@ -130,3 +130,25 @@ describe("rebuild and fill", () => {
     expect(() => rebuildDesign(blankDesign("ig-square"), {}, kit)).toThrow(/template/);
   });
 });
+
+describe("AI-filled templates", () => {
+  const texts = (doc: DesignDocument) => doc.elements.flatMap((e) => (e.type === "text" ? [e.text] : []));
+
+  it("keeps sample copy for the studio but leaves skipped optional text empty for the AI", () => {
+    const studio = createFromTemplate("flash-sale", "ig-square", { discount: "$6" }, kit);
+    expect(texts(studio)).toContain("WEEKEND40");
+
+    const ai = createFromTemplate("flash-sale", "ig-square", { discount: "$6" }, kit, { blankText: true });
+    expect(texts(ai)).not.toContain("WEEKEND40");
+    expect(texts(ai)).not.toContain("Use code");
+    expect(ai.elements.some((e) => e.name === "Promo code background")).toBe(false);
+    expect(ai.source?.slots.code).toBe("");
+  });
+
+  it("never keeps empty text elements", () => {
+    for (const t of DESIGN_TEMPLATES) {
+      const doc = createFromTemplate(t.id, "ig-square", {}, kit, { blankText: true });
+      expect(doc.elements.filter((e) => e.type === "text" && !e.text.trim())).toEqual([]);
+    }
+  });
+});

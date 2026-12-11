@@ -83,7 +83,7 @@ export const flashSale = defineTemplate({
       headline(discB, s.discount, { fontSize: fs, lineHeight: 0.9, uppercase: true, slot: "discount", name: "Offer", verticalAlign: "top" }),
       headline(headB, s.headline, { fontSize: 5.6 * u, fontWeight: 700, lineHeight: 1.05, slot: "headline", verticalAlign: "top" }),
       text(detB, s.details, { fontSize: 3.2 * u, fill: "$light@0.82", lineHeight: 1.4, slot: "details", name: "Details", verticalAlign: "top" }),
-      text({ x: codeB.x, y: codeB.y, w: codeLabelW, h: codeB.h }, "Use code", { fontSize: 2.8 * u, fontWeight: 600, fill: "$light@0.85", uppercase: true, letterSpacing: 0.12, name: "Code label" }),
+      Boolean(s.code.trim()) && text({ x: codeB.x, y: codeB.y, w: codeLabelW, h: codeB.h }, "Use code", { fontSize: 2.8 * u, fontWeight: 600, fill: "$light@0.85", uppercase: true, letterSpacing: 0.12, name: "Code label" }),
       pill({ x: codeB.x + codeLabelW, y: codeB.y, h: codeB.h, maxW: region.w - codeLabelW }, s.code, { fill: "$dark", color: "$light", slot: "code", letterSpacing: 0.2, name: "Promo code" }),
     ]);
   },

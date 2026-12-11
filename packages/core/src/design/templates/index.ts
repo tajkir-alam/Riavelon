@@ -49,13 +49,13 @@ function resolvePreset(preset: string | DesignPreset) {
   return found;
 }
 
-/** Builds a new design from a template. Missing slots fall back to the template's defaults. */
-export function createFromTemplate(templateId: string, preset: string | DesignPreset, slots: Slots, kit: BrandKit): DesignDocument {
+/** Builds a new design from a template. Missing slots fall back to the template's defaults; with `blankText`, optional text slots stay empty instead of showing sample copy. */
+export function createFromTemplate(templateId: string, preset: string | DesignPreset, slots: Slots, kit: BrandKit, options: { blankText?: boolean } = {}): DesignDocument {
   const template = getTemplate(templateId);
   if (!template) throw new DesignTemplateError(`Unknown template "${templateId}".`);
   const size = resolvePreset(preset);
   const values = cleanSlots(template, slots);
-  const merged = Object.fromEntries(template.slots.map((s) => [s.key, values[s.key] ?? s.default]));
+  const merged = Object.fromEntries(template.slots.map((s) => [s.key, values[s.key] ?? (options.blankText && s.kind === "text" && !s.required ? "" : s.default)]));
   return { ...template.build(size, merged, kit), source: { templateId, preset: size.id, slots: merged } };
 }
 
